@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#58cc02">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Linuxulingo">
+<title>Linuxulingo</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#4b4b4b;--mute:#8a8a8a;--line:#e5e5e5;--ok:#58cc02;--okd:#58a700;--bad:#ff4b4b;--blue:#1cb0f6;--gold:#ffc800;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131f24;--ink:#f1f7fb;--mute:#8da0aa;--line:#37464f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131f24;--ink:#f1f7fb;--mute:#8da0aa;--line:#37464f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:700 16px/1.45 Nunito,ui-rounded,"Trebuchet MS",system-ui,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;transition:transform .14s cubic-bezier(.34,1.56,.64,1),background-color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+#app{max-width:600px;margin:0 auto;padding-bottom:120px;animation:fadeIn .26s ease-out}
+h1{font-size:2rem;margin:8px 0;letter-spacing:-.02em}
+.sub{color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:2px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);z-index:5}
+.st{display:flex;gap:12px;font-weight:800;align-items:center}
+.st>span{display:inline-flex;align-items:center;gap:4px;animation:popIn .32s cubic-bezier(.34,1.56,.64,1) both}
+.cb{display:flex;align-items:center;gap:8px;background:none;border:0;font-weight:800;border-radius:12px;padding:4px 8px}
+.cb:hover{background:color-mix(in srgb,var(--line) 45%,transparent)}
+.cb:active{transform:scale(.96)}
+.lg{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
+.unit{position:relative;overflow:hidden;margin:16px;padding:16px;border-radius:16px;background:var(--ok);box-shadow:0 4px 0 var(--okd);color:#fff;display:flex;justify-content:space-between;align-items:center;animation:slideUp .34s cubic-bezier(.22,1,.36,1) both}
+.unit::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.22) 50%,transparent 75%);transform:translateX(-120%);animation:shimmer 4.2s ease-in-out infinite;pointer-events:none}
+.unit small{opacity:.9;text-transform:uppercase;letter-spacing:.05em}.unit b{display:block;font-size:1.25rem}
+.p{display:flex;flex-direction:column;align-items:center;gap:26px;padding:14px 0 22px}
+.nw{display:flex;flex-direction:column;align-items:center;gap:12px;animation:slideUp .32s cubic-bezier(.22,1,.36,1) both}.nw small{color:var(--mute);font-size:.85rem;text-align:center;max-width:220px}
+.nd{position:relative;width:74px;height:68px;border-radius:50%;border:0;font-size:1.7rem;color:#fff;background:var(--ok);box-shadow:0 8px 0 var(--okd)}
+.nd:not(.lock):hover{transform:translateY(-2px) scale(1.04)}
+.nd.done{background:var(--gold);box-shadow:0 8px 0 #cd9d00}.nd.lock{background:var(--line);color:var(--mute);box-shadow:0 8px 0 rgba(0,0,0,.12);cursor:not-allowed}
+.nd.active-ring::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px solid var(--ok);animation:pulseGlow 1.9s ease-out infinite;pointer-events:none}
+.nd:active:not(.lock){transform:translateY(6px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.start{position:absolute;top:-48px;left:50%;translate:-50% 0;background:var(--bg);color:var(--ok);border:2px solid var(--line);border-radius:12px;padding:4px 12px;font-size:1rem;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.08);animation:bob 1.5s ease-in-out infinite;white-space:nowrap}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideLeft{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-26px)}to{opacity:1;transform:translateX(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pulseGlow{0%{opacity:.85;transform:scale(.95)}100%{opacity:0;transform:scale(1.28)}}
+@keyframes heartBeat{0%,100%{transform:scale(1)}40%{transform:scale(1.24)}70%{transform:scale(.94)}}
+@keyframes heartBreak{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.25) rotate(-12deg)}60%{transform:scale(.85) rotate(10deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes shimmer{0%,72%{transform:translateX(-120%)}100%{transform:translateX(140%)}}
+@keyframes mascotFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-top:2px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+.nav button{flex:1;max-width:120px;border:2px solid transparent;background:none;border-radius:12px;font-size:1.6rem;padding:4px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.nav button small{font-size:.68rem;font-weight:800;letter-spacing:.02em;opacity:.85}
+.nav button:active{transform:scale(.93)}.nav .on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 15%,transparent);transform:translateY(-2px)}
+.cc{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+.cc button{border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;padding:16px 10px;background:var(--bg);display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;text-align:center;animation:popIn .3s cubic-bezier(.34,1.56,.64,1) both}
+.cc button:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--blue) 55%,var(--line))}.cc button:active{transform:translateY(2px);border-bottom-width:2px}.cc button.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--bg))}
+.cc .lg{width:60px;height:60px;font-size:1.8rem;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}.cc button:hover .lg{transform:scale(1.08) rotate(-4deg)}.cc small{color:var(--mute);font-weight:700;font-size:.8rem}
+.wl{text-align:center;padding:48px 24px;animation:fadeIn .35s ease-out}.wl .cta{max-width:340px}
+.mascot{font-size:3.6rem;display:inline-block;animation:mascotFloat 2.8s ease-in-out infinite;margin-bottom:4px}
+.cta{position:relative;overflow:hidden;display:block;width:100%;margin:0 auto;padding:14px;border:0;border-radius:16px;background:var(--ok);box-shadow:0 4px 0 var(--okd);font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#fff}
+.cta::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.22) 50%,transparent 80%);transform:translateX(-120%);animation:shimmer 4.5s ease-in-out infinite;pointer-events:none}
+.cta:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px)}.cta:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--okd)}
+.cta.sec{background:var(--bg);color:var(--blue);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);margin-top:12px}.cta.sec::after{display:none}.cta.sec:hover:not(:disabled){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 6%,var(--bg))}.cta.sec:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.cta:disabled{background:var(--line);color:var(--mute);box-shadow:none;cursor:not-allowed}.cta:disabled::after{display:none}
+.ltop{display:flex;align-items:center;gap:12px;padding:16px}
+.x{background:none;border:0;font-size:1.4rem;color:var(--mute);border-radius:10px;padding:4px 8px}.x:hover{background:color-mix(in srgb,var(--line) 45%,transparent);color:var(--ink)}.x:active{transform:scale(.9)}
+.pb{height:16px;background:var(--line);border-radius:9px;flex:1;overflow:hidden;position:relative}.pb i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#7be024);border-radius:9px;transition:width .42s cubic-bezier(.34,1.35,.64,1)}
+.lbody{padding:8px 20px 210px}.qwrap.fwd{animation:slideLeft .28s cubic-bezier(.22,1,.36,1) both}.qwrap.rev{animation:slideRight .28s cubic-bezier(.22,1,.36,1) both}
+.qt{font-size:1.5rem;margin:16px 0 14px}
+.hint{color:var(--mute);margin:0 0 20px}
+.tip{border:2px solid var(--line);border-radius:16px;padding:18px;margin-top:20px;font-size:1.1rem;background:color-mix(in srgb,var(--blue) 4%,var(--bg));animation:popIn .3s cubic-bezier(.34,1.56,.64,1) both}.tip b{display:block;color:var(--blue);margin-bottom:6px}
+.ch{display:flex;gap:12px;align-items:center;width:100%;text-align:start;padding:14px;margin-bottom:10px;border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;background:var(--bg);animation:slideUp .25s cubic-bezier(.22,1,.36,1) both}
+.ch:hover:not(:disabled){transform:translateY(-2px);border-color:color-mix(in srgb,var(--blue) 50%,var(--line))}.ch:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.kn{width:30px;height:30px;border:2px solid var(--line);border-radius:8px;display:grid;place-items:center;color:var(--mute);font-size:.9rem;flex:none;transition:all .18s ease}
+.ch.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue);transform:scale(1.01)}.ch.sel .kn{border-color:var(--blue);background:var(--blue);color:#fff}
+.ch.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent);animation:popIn .28s cubic-bezier(.34,1.56,.64,1)}.ch.good .kn{border-color:var(--ok);background:var(--ok);color:#fff}
+.ch.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent);animation:shake .36s ease-in-out}.ch.bad .kn{border-color:var(--bad);background:var(--bad);color:#fff}
+.tin{width:100%;padding:16px;border:2px solid var(--line);border-radius:16px;background:var(--bg);color:var(--ink);font-size:1.1rem;direction:ltr;transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.tin:focus{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent)}.tin.err{border-color:var(--bad);animation:shake .36s ease-in-out}.tin.ok{border-color:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 16%,transparent)}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--line);background:var(--bg);z-index:8;transition:background-color .25s ease}.foot>div{max-width:600px;margin:auto}
+.foot .m{font-size:1.3rem;font-weight:800;margin-bottom:12px}
+.foot.ok{background:color-mix(in srgb,var(--ok) 20%,var(--bg));border-color:transparent;color:var(--ok);animation:sheetUp .28s cubic-bezier(.22,1,.36,1)}.foot.ok .m{animation:popIn .3s cubic-bezier(.34,1.56,.64,1)}
+.foot.no{background:color-mix(in srgb,var(--bad) 20%,var(--bg));border-color:transparent;color:var(--bad);animation:sheetUp .28s cubic-bezier(.22,1,.36,1)}.foot.no .m{animation:shake .35s ease-in-out}
+.foot.no .cta{background:var(--bad);box-shadow:0 4px 0 #ea2b2b}.foot.no .cta:active:not(:disabled){box-shadow:0 1px 0 #ea2b2b}
+.stats{display:flex;gap:12px;justify-content:center;margin:24px 0}.stat{border:2px solid var(--gold);border-radius:14px;min-width:130px;overflow:hidden;font-weight:800;animation:popIn .35s cubic-bezier(.34,1.56,.64,1) both}.stat small{display:block;background:var(--gold);color:#fff;padding:4px}.stat span{display:block;padding:12px;font-size:1.4rem;color:var(--gold)}.stat.g{border-color:var(--ok);animation-delay:.08s}.stat.g small{background:var(--ok)}.stat.g span{color:var(--ok)}
+.goal{display:flex;flex-direction:column;gap:6px;width:calc(100% - 32px);margin:12px 16px 0;background:none;border:2px solid var(--line);border-radius:14px;padding:10px 14px;text-align:start;font-weight:800;animation:slideUp .3s ease-out both}.goal:hover{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}.goal i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),#7be024);border-radius:9px;transition:width .45s cubic-bezier(.34,1.35,.64,1)}
+.bl{padding:0;list-style:none}.bl li{padding:12px 14px;border:2px solid var(--line);border-radius:14px;margin-bottom:8px;font-weight:800;animation:slideUp .28s cubic-bezier(.22,1,.36,1) both}.bl li:hover{border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.row{display:flex;gap:8px;margin:12px 0}.hintb{background:none;border:2px solid var(--line);border-radius:12px;padding:6px 12px;color:var(--blue);margin-bottom:18px;font-weight:800}.hintb:hover{background:color-mix(in srgb,var(--blue) 10%,transparent);border-color:var(--blue)}.hintb:active{transform:scale(.96)}
+.heart-hit{animation:heartBreak .45s ease-in-out}.heart-pulse{animation:heartBeat .45s ease-in-out}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:14px;font-size:.9rem;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.22);z-index:30;animation:popIn .24s cubic-bezier(.34,1.56,.64,1);max-width:90vw;text-align:center}
+.install-card{margin:16px;padding:14px 16px;border:2px solid color-mix(in srgb,var(--blue) 45%,var(--line));background:color-mix(in srgb,var(--blue) 8%,var(--bg));border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;animation:slideUp .3s ease-out both}
+.install-card b{display:block;font-size:.98rem}.install-card small{display:block;color:var(--mute);font-size:.82rem}
+.pill-btn{border:2px solid var(--blue);background:var(--blue);color:#fff;border-radius:12px;padding:8px 14px;font-size:.85rem;font-weight:800;white-space:nowrap;box-shadow:0 3px 0 #148ec9}
+.pill-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #148ec9}
+.legal-foot{margin:24px 16px 12px;padding:16px;border-top:2px solid var(--line);color:var(--mute);font-size:.8rem;line-height:1.55;text-align:center}
+.legal-foot b{color:var(--ink);font-weight:800}
+.legal-foot p{margin:4px 0}
+.cf{position:fixed;top:-40px;z-index:20;pointer-events:none;animation:fall 2.4s ease-in forwards}@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+.foot{max-height:78vh;overflow-y:auto}.lbody{padding-bottom:330px}
+.term-box{direction:ltr;text-align:left;unicode-bidi:isolate;background:#0c1218;border:2px solid #263746;border-radius:14px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.28);margin:12px 0;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.term-head{background:#16202a;border-bottom:1px solid #263746;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.term-dots{display:flex;gap:6px}.term-dot{width:10px;height:10px;border-radius:50%;display:inline-block}.term-dot.r{background:#ff5f56}.term-dot.y{background:#ffbd2e}.term-dot.g{background:#27c93f}
+.term-title{color:#9fb3c8;font-size:.74rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:center}.term-badge{font-size:.68rem;color:#58cc02;background:rgba(88,204,2,.14);border:1px solid rgba(88,204,2,.35);border-radius:999px;padding:1px 7px;flex:none}
+.term-body{padding:12px 14px;font-size:.88rem;line-height:1.55;overflow-x:auto}.term-line{margin-bottom:8px}.term-line:last-child{margin-bottom:0}
+.term-ps1{color:#58cc02;font-weight:800;user-select:none}.term-cmd{color:#f8fafc}.term-flag{color:#38bdf8}.term-path{color:#fbbf24}.term-pipe{color:#ce82ff;font-weight:800}.term-comment{color:#6c8299;font-style:italic}
+.term-out{display:block;color:#9fb3c8;margin-top:4px;padding-left:10px;border-left:2px solid #283a4a;white-space:pre-wrap;word-break:break-word}
+.term-in .term-body{display:flex;align-items:center;gap:8px}.term-input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#f8fafc;font:inherit;font-size:1rem;direction:ltr}.term-input:disabled{opacity:1;-webkit-text-fill-color:#f8fafc}
+.term-in:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent)}.term-in.ok{border-color:var(--ok)}.term-in.err{border-color:var(--bad);animation:shake .36s}
+.concept-card{border:2px solid var(--line);border-radius:18px;padding:18px;margin-top:16px;background:color-mix(in srgb,var(--blue) 5%,var(--bg));animation:popIn .28s both}
+.concept-badge{display:inline-block;font-size:.78rem;font-weight:900;text-transform:uppercase;letter-spacing:.04em;color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent);padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.concept-title{font-size:1.25rem;margin:0 0 8px}.concept-text{margin:0 0 10px}
+.explain-box{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--bg) 78%,transparent);border:1.5px solid color-mix(in srgb,currentColor 28%,transparent);font-size:.9rem;color:var(--ink);text-align:start}.explain-box p{margin:0 0 6px}.explain-box .term-box{margin:8px 0}
+.explain-box code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,Menlo,Consolas,monospace;background:#0c1218;color:#38bdf8;padding:1px 6px;border-radius:6px}
+.distro-adapt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.84rem;color:var(--mute)}
+.gb-btn{position:relative;z-index:1;background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.55);border-radius:12px;padding:7px 12px;font-size:.82rem;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.16);white-space:nowrap}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.sheet-backdrop{align-items:center;padding:16px}}
+.sheet-card{width:100%;max-width:580px;max-height:86vh;overflow-y:auto;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:22px 22px 0 0;padding:20px;animation:sheetUp .28s both}
+@media(min-width:640px){.sheet-card{border-radius:22px}}
+.sheet-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:12px;border-bottom:2px solid var(--line)}.sheet-sec{margin-top:16px}.sheet-sec h3{margin:0 0 8px;font-size:.92rem;text-transform:uppercase;letter-spacing:.04em;color:var(--blue)}
+.mental-box{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,#ce82ff 10%,var(--bg));border-inline-start:4px solid #ce82ff}
+.cheat-list{display:grid;gap:8px}.cheat-item{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:2px solid var(--line)}.cheat-item code{direction:ltr;unicode-bidi:isolate;color:var(--ok);font-weight:800}.cheat-item span{font-size:.86rem;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const L={
+en:{n:"English",hint:"Hint",goal:"Daily goal",goalDone:"Daily goal reached!",place:"Placement test",placeSub:"Answer 8 questions and we’ll skip you ahead past what you already know.",youStart:"You start at:",board:"Leaderboard",nick:"Pick a nickname",join:"Join",you:"you",lbOff:"The leaderboard isn’t available here. Open this page in Claude while signed in.",lbEmpty:"No one has joined yet. Be the first!",public:"Your nickname and total XP are visible to everyone who opens this page.",pick:"I want to learn…",tag:"The free, fun way to learn Linux!",go:"Get started",check:"Check",next:"Continue",ok:"Nicely done!",no:"Correct answer:",done:"Lesson complete!",xp:"XP earned",acc:"Accuracy",back:"Back to path",out:"Out of hearts",retry:"Try again",type:"Type the command",start:"Start",tip:"Quick tip",got:"Got it",unit:"Unit",u:["Terminal basics","Software & your distro","Level up","Reading files","Permissions & users","Finding things","Pipes & redirection","Processes","Networking","Disks & storage","Services & logs","Mastery"],learn:"Learn",course:"Courses"},
+ar:{n:"العربية",hint:"تلميح",goal:"الهدف اليومي",goalDone:"تم تحقيق الهدف اليومي!",place:"اختبار تحديد المستوى",placeSub:"أجب عن 8 أسئلة وسننقلك إلى ما يتجاوز ما تعرفه بالفعل.",youStart:"ستبدأ من:",board:"لوحة المتصدرين",nick:"اختر اسمًا مستعارًا",join:"انضم",you:"أنت",lbOff:"لوحة المتصدرين غير متاحة هنا.",lbEmpty:"لم ينضم أحد بعد. كن الأول!",public:"اسمك المستعار وإجمالي نقاط الخبرة ظاهر للجميع.",pick:"أريد أن أتعلم…",tag:"الطريقة المجانية الممتعة لتعلم لينكس!",go:"ابدأ",check:"تحقق",next:"متابعة",ok:"أحسنت!",no:"الإجابة الصحيحة:",done:"اكتمل الدرس!",xp:"نقاط الخبرة",acc:"الدقة",back:"العودة إلى المسار",out:"انتهت القلوب",retry:"حاول مجددًا",type:"اكتب الأمر",start:"ابدأ",tip:"نصيحة سريعة",got:"فهمت",unit:"الوحدة",u:["أساسيات الطرفية","البرامج وتوزيعتك","مستوى متقدم","قراءة الملفات","الصلاحيات والمستخدمون","البحث عن الملفات","الأنابيب وإعادة التوجيه","العمليات","الشبكات","الأقراص والتخزين","الخدمات والسجلات","الإتقان"],learn:"تعلّم",course:"الدورات"},
+es:{n:"Español",hint:"Pista",goal:"Meta diaria",goalDone:"¡Meta diaria alcanzada!",place:"Prueba de nivel",placeSub:"Responde 8 preguntas y te adelantaremos más allá de lo que ya sabes.",youStart:"Empiezas en:",board:"Clasificación",nick:"Elige un apodo",join:"Unirse",you:"tú",lbOff:"La clasificación no está disponible aquí.",lbEmpty:"Nadie se ha unido aún. ¡Sé el primero!",public:"Tu apodo y XP total son visibles para todos.",pick:"Quiero aprender…",tag:"¡La forma gratuita y divertida de aprender Linux!",go:"Empezar",check:"Comprobar",next:"Continuar",ok:"¡Bien hecho!",no:"Respuesta correcta:",done:"¡Lección completada!",xp:"XP ganados",acc:"Precisión",back:"Volver al camino",out:"Sin corazones",retry:"Reintentar",type:"Escribe el comando",start:"Empezar",tip:"Consejo rápido",got:"Entendido",unit:"Unidad",u:["Básicos de la terminal","Programas y tu distro","Subir de nivel","Leer archivos","Permisos y usuarios","Buscar archivos","Tuberías y redirección","Procesos","Redes","Discos y almacenamiento","Servicios y registros","Maestría"],learn:"Aprender",course:"Cursos"},
+fr:{n:"Français",hint:"Indice",goal:"Objectif quotidien",goalDone:"Objectif quotidien atteint !",place:"Test de niveau",placeSub:"Répondez à 8 questions et nous vous ferons passer directement à votre niveau.",youStart:"Vous commencez à :",board:"Classement",nick:"Choisissez un pseudo",join:"Rejoindre",you:"vous",lbOff:"Le classement n’est pas disponible ici.",lbEmpty:"Personne n’a encore rejoint. Soyez le premier !",public:"Votre pseudo et votre XP total sont visibles par tous.",pick:"Je veux apprendre…",tag:"La façon gratuite et amusante d’apprendre Linux !",go:"Commencer",check:"Vérifier",next:"Continuer",ok:"Bien joué !",no:"Bonne réponse :",done:"Leçon terminée !",xp:"XP gagnés",acc:"Précision",back:"Retour au parcours",out:"Plus de cœurs",retry:"Réessayer",type:"Tapez la commande",start:"Commencer",tip:"Astuce",got:"Compris",unit:"Unité",u:["Bases du terminal","Logiciels et votre distro","Niveau supérieur","Lire les fichiers","Permissions et utilisateurs","Trouver des fichiers","Pipes et redirection","Processus","Réseau","Disques et stockage","Services et journaux","Maîtrise"],learn:"Apprendre",course:"Cours"},
+de:{n:"Deutsch",hint:"Hinweis",goal:"Tagesziel",goalDone:"Tagesziel erreicht!",place:"Einstufungstest",placeSub:"Beantworte 8 Fragen und überspringe alles, was du schon kannst.",youStart:"Du startest bei:",board:"Bestenliste",nick:"Spitzname wählen",join:"Beitreten",you:"du",lbOff:"Die Bestenliste ist hier nicht verfügbar.",lbEmpty:"Noch niemand dabei. Sei der Erste!",public:"Dein Spitzname und Gesamt-XP sind öffentlich sichtbar.",pick:"Ich möchte lernen…",tag:"Kostenlos und spielend leicht Linux lernen!",go:"Los geht’s",check:"Prüfen",next:"Weiter",ok:"Gut gemacht!",no:"Richtige Antwort:",done:"Lektion abgeschlossen!",xp:"XP erhalten",acc:"Genauigkeit",back:"Zurück zum Pfad",out:"Keine Herzen mehr",retry:"Nochmal",type:"Befehl eingeben",start:"Start",tip:"Kurzer Tipp",got:"Verstanden",unit:"Einheit",u:["Terminal-Grundlagen","Software & deine Distro","Aufsteigen","Dateien lesen","Rechte & Benutzer","Dateien finden","Pipes & Umleitung","Prozesse","Netzwerk","Festplatten & Speicher","Dienste & Logs","Meisterschaft"],learn:"Lernen",course:"Kurse"},
+it:{n:"Italiano",hint:"Suggerimento",goal:"Obiettivo giornaliero",goalDone:"Obiettivo giornaliero raggiunto!",place:"Test di livello",placeSub:"Rispondi a 8 domande e salta ciò che già conosci.",youStart:"Inizi da:",board:"Classifica",nick:"Scegli un nickname",join:"Partecipa",you:"tu",lbOff:"La classifica non è disponibile qui.",lbEmpty:"Nessuno si è ancora unito. Sii il primo!",public:"Nickname e XP totali sono visibili a tutti.",pick:"Voglio imparare…",tag:"Il modo gratuito e divertente per imparare Linux!",go:"Inizia",check:"Controlla",next:"Continua",ok:"Ottimo lavoro!",no:"Risposta corretta:",done:"Lezione completata!",xp:"XP guadagnati",acc:"Precisione",back:"Torna al percorso",out:"Cuori esauriti",retry:"Riprova",type:"Scrivi il comando",start:"Inizia",tip:"Consiglio rapido",got:"Capito",unit:"Unità",u:["Basi del terminale","Software e distro","Sali di livello","Leggere i file","Permessi e utenti","Trova file","Pipe e redirezione","Processi","Rete","Dischi e spazio","Servizi e log","Padronanza"],learn:"Impara",course:"Corsi"},
+pt:{n:"Português",hint:"Dica",goal:"Meta diária",goalDone:"Meta diária alcançada!",place:"Teste de nível",placeSub:"Responda 8 perguntas e avance direto para o seu nível.",youStart:"Você começa em:",board:"Placar",nick:"Escolha um apelido",join:"Entrar",you:"você",lbOff:"O placar não está disponível aqui.",lbEmpty:"Ninguém entrou ainda. Seja o primeiro!",public:"Seu apelido e XP total ficam visíveis para todos.",pick:"Eu quero aprender…",tag:"O jeito gratuito e divertido de aprender Linux!",go:"Começar",check:"Verificar",next:"Continuar",ok:"Muito bem!",no:"Resposta correta:",done:"Lição concluída!",xp:"XP ganhos",acc:"Precisão",back:"Voltar à trilha",out:"Sem corações",retry:"Tentar novamente",type:"Digite o comando",start:"Iniciar",tip:"Dica rápida",got:"Entendi",unit:"Unidade",u:["Básico do terminal","Programas e sua distro","Subir de nível","Ler arquivos","Permissões e usuários","Buscar arquivos","Pipes e redirecionamento","Processos","Rede","Discos e espaço","Serviços e logs","Maestria"],learn:"Aprender",course:"Cursos"},
+ru:{n:"Русский",hint:"Подсказка",goal:"Дневная цель",goalDone:"Дневная цель достигнута!",place:"Тест уровня",placeSub:"Ответьте на 8 вопросов, чтобы пропустить знакомые темы.",youStart:"Ваш старт:",board:"Таблица лидеров",nick:"Выберите никнейм",join:"Войти",you:"вы",lbOff:"Таблица лидеров здесь недоступна.",lbEmpty:"Пока никого нет. Будьте первым!",public:"Ваш ник и общий XP видны всем открывшим страницу.",pick:"Я хочу изучить…",tag:"Бесплатный и увлекательный способ учить Linux!",go:"Начать",check:"Проверить",next:"Далее",ok:"Отлично!",no:"Правильный ответ:",done:"Урок завершён!",xp:"Получено XP",acc:"Точность",back:"К пути обучения",out:"Закончились сердца",retry:"Повторить",type:"Введите команду",start:"Начать",tip:"Совет",got:"Понятно",unit:"Раздел",u:["Основы терминала","Программы и дистрибутив","Новый уровень","Чтение файлов","Права и пользователи","Поиск файлов","Конвейеры и перенаправление","Процессы","Сеть","Диски и память","Службы и логи","Мастерство"],learn:"Учить",course:"Курсы"},
+ja:{n:"日本語",hint:"ヒント",goal:"1日の目標",goalDone:"1日の目標を達成！",place:"レベル判定テスト",placeSub:"8問に答えて、知っている範囲をスキップしましょう。",youStart:"スタート位置:",board:"リーダーボード",nick:"ニックネームを入力",join:"参加",you:"あなた",lbOff:"ここではリーダーボードを利用できません。",lbEmpty:"まだ誰も参加していません。最初になろう！",public:"ニックネームと合計XPは全員に公開されます。",pick:"学びたいディストリビューション…",tag:"無料で楽しくLinuxを学ぼう！",go:"はじめる",check:"確認する",next:"次へ",ok:"よくできました！",no:"正解:",done:"レッスン完了！",xp:"獲得XP",acc:"正解率",back:"パスに戻る",out:"ハートがなくなりました",retry:"もう一度",type:"コマンドを入力",start:"開始",tip:"クイックヒント",got:"了解",unit:"ユニット",u:["ターミナルの基本","ソフトとディストロ","レベルアップ","ファイルの閲覧","権限とユーザー","ファイル検索","パイプとリダイレクト","プロセス","ネットワーク","ディスクと容量","サービスとログ","マスター"],learn:"学習",course:"コース"},
+ko:{n:"한국어",hint:"힌트",goal:"일일 목표",goalDone:"일일 목표 달성!",place:"레벨 테스트",placeSub:"8문제를 풀고 이미 아는 내용을 건너뛰세요.",youStart:"시작 위치:",board:"리더보드",nick:"닉네임 선택",join:"참여",you:"나",lbOff:"여기서는 리더보드를 사용할 수 없습니다.",lbEmpty:"아직 참여한 사람이 없습니다. 첫 번째가 되세요!",public:"닉네임과 총 XP는 모두에게 공개됩니다.",pick:"배우고 싶은 배포판…",tag:"무료로 재미있게 배우는 리눅스!",go:"시작하기",check:"확인",next:"계속",ok:"잘했어요!",no:"정답:",done:"레슨 완료!",xp:"획득 XP",acc:"정확도",back:"경로로 돌아가기",out:"하트 소진",retry:"다시 시도",type:"명령어 입력",start:"시작",tip:"빠른 팁",got:"알겠어요",unit:"단원",u:["터미널 기초","패키지와 배포판","레벨 업","파일 읽기","권한과 사용자","파일 찾기","파이프와 리디렉션","프로세스","네트워크","디스크와 저장소","서비스와 로그","마스터"],learn:"학습",course:"코스"},
+zh:{n:"中文",hint:"提示",goal:"每日目标",goalDone:"已达成每日目标！",place:"定级测试",placeSub:"回答 8 道题，跳过你已经掌握的内容。",youStart:"你的起点：",board:"排行榜",nick:"选择昵称",join:"加入",you:"你",lbOff:"此处无法使用排行榜。",lbEmpty:"还没有人加入，快来做第一个吧！",public:"你的昵称和总 XP 对所有访问者可见。",pick:"我想学习…",tag:"免费、有趣的 Linux 学习方式！",go:"开始学习",check:"检查",next:"继续",ok:"做得好！",no:"正确答案：",done:"课程完成！",xp:"获得 XP",acc:"准确率",back:"返回路径",out:"红心用完了",retry:"重试",type:"输入命令",start:"开始",tip:"小贴士",got:"知道了",unit:"单元",u:["终端基础","软件与发行版","进阶提升","读取文件","权限与用户","查找文件","管道与重定向","进程","网络","磁盘与存储","服务与日志","精通"],learn:"学习",course:"课程"},
+hi:{n:"हिन्दी",hint:"संकेत",goal:"दैनिक लक्ष्य",goalDone:"दैनिक लक्ष्य पूरा हुआ!",place:"प्लेसमेंट टेस्ट",placeSub:"8 प्रश्नों के उत्तर दें और जो आता है उसे आगे बढ़ाएं।",youStart:"आप यहाँ से शुरू करेंगे:",board:"लीडरबोर्ड",nick:"उपनाम चुनें",join:"जुड़ें",you:"आप",lbOff:"यहाँ लीडरबोर्ड उपलब्ध नहीं है।",lbEmpty:"अभी तक कोई नहीं जुड़ा है। पहले बनें!",public:"आपका उपनाम और कुल XP सभी को दिखेगा।",pick:"मैं सीखना चाहता हूँ…",tag:"Linux सीखने का मज़ेदार और मुफ़्त तरीका!",go:"शुरू करें",check:"जाँचें",next:"आगे बढ़ें",ok:"बहुत बढ़िया!",no:"सही उत्तर:",done:"पाठ पूरा हुआ!",xp:"अर्जित XP",acc:"सटीकता",back:"पथ पर लौटें",out:"दिल समाप्त",retry:"पुनः प्रयास करें",type:"कमांड लिखें",start:"शुरू",tip:"त्वरित सुझाव",got:"समझ गया",unit:"इकाई",u:["टर्मिनल की बुनियादी बातें","सॉफ़्टवेयर और डिस्ट्रो","स्तर बढ़ाएं","फ़ाइलें पढ़ें","अनुमतियाँ और उपयोगकर्ता","फ़ाइलें खोजें","पाइप और रीडायरेक्शन","प्रक्रियाएँ","नेटवर्क","डिस्क और स्टोरेज","सेवाएँ और लॉग","महारत"],learn:"सीखें",course:"कोर्स"},
+tr:{n:"Türkçe",hint:"İpucu",goal:"Günlük hedef",goalDone:"Günlük hedefe ulaşıldı!",place:"Seviye testi",placeSub:"8 soruyu yanıtla ve bildiğin kısımları atla.",youStart:"Başlangıcın:",board:"Liderlik tablosu",nick:"Bir takma ad seç",join:"Katıl",you:"sen",lbOff:"Liderlik tablosu burada kullanılamıyor.",lbEmpty:"Henüz kimse katılmadı. İlk sen ol!",public:"Takma adın ve toplam XP’n herkese görünür.",pick:"Öğrenmek istiyorum…",tag:"Linux öğrenmenin ücretsiz ve eğlenceli yolu!",go:"Başla",check:"Kontrol et",next:"Devam",ok:"Harika iş!",no:"Doğru cevap:",done:"Ders tamamlandı!",xp:"Kazanılan XP",acc:"Doğruluk",back:"Yola dön",out:"Canın bitti",retry:"Tekrar dene",type:"Komutu yaz",start:"Başla",tip:"Hızlı ipucu",got:"Anladım",unit:"Ünite",u:["Terminal temelleri","Yazılım ve dağıtımın","Seviye atla","Dosya okuma","İzinler ve kullanıcılar","Dosya bulma","Borular ve yönlendirme","İşlemler","Ağ","Disk ve depolama","Servisler ve günlükler","Ustalık"],learn:"Öğren",course:"Kurslar"},
+nl:{n:"Nederlands",hint:"Hint",goal:"Dagdoel",goalDone:"Dagdoel bereikt!",place:"Niveautotest",placeSub:"Beantwoord 8 vragen en sla over wat je al kent.",youStart:"Je begint bij:",board:"Ranglijst",nick:"Kies een bijnaam",join:"Meedoen",you:"jij",lbOff:"De ranglijst is hier niet beschikbaar.",lbEmpty:"Nog niemand heeft meegedaan. Wees de eerste!",public:"Je bijnaam en totale XP zijn zichtbaar voor iedereen.",pick:"Ik wil leren…",tag:"De gratis en leuke manier om Linux te leren!",go:"Aan de slag",check:"Controleren",next:"Doorgaan",ok:"Goed gedaan!",no:"Juiste antwoord:",done:"Les voltooid!",xp:"Verdiende XP",acc:"Nauwkeurigheid",back:"Terug naar pad",out:"Geen levens meer",retry:"Opnieuw proberen",type:"Typ de opdracht",start:"Start",tip:"Snelle tip",got:"Begrepen",unit:"Onderdeel",u:["Terminalbasis","Software & je distro","Niveau omhoog","Bestanden lezen","Rechten & gebruikers","Bestanden zoeken","Pipes & omleiding","Processen","Netwerk","Schijven & opslag","Services & logs","Meesterschap"],learn:"Leren",course:"Cursussen"},
+pl:{n:"Polski",hint:"Podpowiedź",goal:"Cel dzienny",goalDone:"Cel dzienny osiągnięty!",place:"Test poziomujący",placeSub:"Odpowiedz na 8 pytań i pomiń to, co już znasz.",youStart:"Zaczynasz od:",board:"Tabela wyników",nick:"Wybierz pseudonim",join:"Dołącz",you:"ty",lbOff:"Tabela wyników jest tu niedostępna.",lbEmpty:"Nikt jeszcze nie dołączył. Bądź pierwszy!",public:"Twój pseudonim i łączne XP są widoczne dla wszystkich.",pick:"Chcę się nauczyć…",tag:"Darmowy i przyjemny sposób na naukę Linuxa!",go:"Zacznij",check:"Sprawdź",next:"Dalej",ok:"Dobra robota!",no:"Poprawna odpowiedź:",done:"Lekcja ukończona!",xp:"Zdobyte XP",acc:"Dokładność",back:"Wróć do ścieżki",out:"Brak serc",retry:"Spróbuj ponownie",type:"Wpisz polecenie",start:"Start",tip:"Szybka wskazówka",got:"Rozumiem",unit:"Moduł",u:["Podstawy terminala","Oprogramowanie i distro","Wyższy poziom","Czytanie plików","Uprawnienia i użytkownicy","Wyszukiwanie plików","Potoki i przekierowania","Procesy","Sieć","Dyski i pamięć","Usługi i logi","Mistrzostwo"],learn:"Nauka",course:"Kursy"}
+};
+
+const UI_TR={
+en:{prevQ:"Previous question",guidebookBtn:"Guidebook",reopenConcept:"Concept",mentalModel:"Mental Model",keyCommands:"Key Commands Cheat Sheet",termExamples:"Terminal Session Examples",distroAdaptLabel:"On",closeBtn:"Close",whyRight:"Why this works:",whyWrong:"What went wrong:",caseNote:"Right command, wrong capital letters. Linux is case-sensitive: LS and ls are different.",argNote:"The command is right, but its options or arguments are off. Check spelling, spaces and flags.",otherNote:"That is a different command from the one this task needs.",notThis:"That option does not match what the question asks.",appCard:"Linuxulingo App",appSubReady:"Install for fast offline-ready access",appSubManual:"Add Linuxulingo to your home screen",installed:"Linuxulingo installed!",iosInstall:"Tap Share (↑) then 'Add to Home Screen' to install Linuxulingo.",otherInstall:"Open your browser menu (⋮) and select 'Install app' or 'Add to Home screen'.",darkOn:"Dark theme",lightOn:"Light theme",streak:"Streak",xpTip:"XP",heartsTip:"Hearts",soundTip:"Sound",themeTip:"Theme",backTip:"Back",lessonN:n=>`Lesson ${n}`,unitN:n=>`Unit ${n}`,copyRight:"© 2026 Linuxulingo™. All rights reserved.",tmNote:"Linuxulingo™ is an independent educational app & trademark. Linux® is a registered mark of Linus Torvalds; distro names belong to their respective owners."},
+ar:{prevQ:"السؤال السابق",guidebookBtn:"دليل الوحدة",reopenConcept:"المفهوم",mentalModel:"النموذج الذهني",keyCommands:"ورقة الأوامر الأساسية",termExamples:"أمثلة من جلسة الطرفية",distroAdaptLabel:"في",closeBtn:"إغلاق",whyRight:"لماذا ينجح:",whyWrong:"ما الخطأ:",caseNote:"الأمر صحيح لكن حالة الأحرف خاطئة. لينكس حساس لحالة الأحرف: LS تختلف عن ls.",argNote:"الأمر صحيح لكن الخيارات أو المعاملات غير صحيحة. راجع الإملاء والمسافات والرموز.",otherNote:"هذا أمر مختلف عمّا تحتاجه المهمة.",notThis:"هذا الخيار لا يطابق ما يسأل عنه السؤال.",appCard:"تطبيق Linuxulingo",appSubReady:"ثبّته للوصول السريع دون اتصال",appSubManual:"أضف Linuxulingo إلى شاشتك الرئيسية",installed:"تم تثبيت Linuxulingo!",iosInstall:"اضغط على مشاركة (↑) ثم «إضافة إلى الشاشة الرئيسية» لتثبيت Linuxulingo.",otherInstall:"افتح قائمة المتصفح (⋮) واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",darkOn:"الوضع الداكن",lightOn:"الوضع الفاتح",streak:"السلسلة",xpTip:"نقاط الخبرة",heartsTip:"القلوب",soundTip:"الصوت",themeTip:"المظهر",backTip:"رجوع",lessonN:n=>`الدرس ${n}`,unitN:n=>`الوحدة ${n}`,copyRight:"© 2026 Linuxulingo™. جميع الحقوق محفوظة.",tmNote:"Linuxulingo™ تطبيق تعليمي مستقل وعلامة تجارية خاصة به. Linux® علامة مسجلة لـ Linus Torvalds، وأسماء التوزيعات ملك لأصحابها."},
+es:{guidebookBtn:"Guía",reopenConcept:"Concepto",mentalModel:"Modelo mental",keyCommands:"Comandos clave",termExamples:"Ejemplos de terminal",distroAdaptLabel:"En",closeBtn:"Cerrar",whyRight:"Por qué funciona:",whyWrong:"Qué falló:",caseNote:"Comando correcto, mayúsculas incorrectas. Linux distingue mayúsculas: LS y ls son distintos.",argNote:"El comando es correcto, pero las opciones o argumentos no. Revisa ortografía, espacios y opciones.",otherNote:"Es un comando distinto al que necesita esta tarea.",notThis:"Esa opción no coincide con lo que pide la pregunta.",prevQ:"Pregunta anterior",appCard:"App Linuxulingo",appSubReady:"Instálala para acceso rápido sin conexión",appSubManual:"Añade Linuxulingo a tu pantalla de inicio",installed:"¡Linuxulingo instalada!",iosInstall:"Toca Compartir (↑) y luego «Añadir a pantalla de inicio» para instalar Linuxulingo.",otherInstall:"Abre el menú del navegador (⋮) y elige «Instalar app» o «Añadir a pantalla de inicio».",darkOn:"Tema oscuro",lightOn:"Tema claro",streak:"Racha",xpTip:"XP",heartsTip:"Corazones",soundTip:"Sonido",themeTip:"Tema",backTip:"Atrás",lessonN:n=>`Lección ${n}`,unitN:n=>`Unidad ${n}`,copyRight:"© 2026 Linuxulingo™. Todos los derechos reservados.",tmNote:"Linuxulingo™ es una app educativa independiente y marca propia. Linux® es marca registrada de Linus Torvalds; los nombres de distros pertenecen a sus dueños."},
+fr:{guidebookBtn:"Guide",reopenConcept:"Concept",mentalModel:"Modèle mental",keyCommands:"Commandes clés",termExamples:"Exemples de terminal",distroAdaptLabel:"Sur",closeBtn:"Fermer",whyRight:"Pourquoi ça marche :",whyWrong:"Ce qui n’a pas marché :",caseNote:"Bonne commande, mauvaises majuscules. Linux distingue majuscules et minuscules : LS et ls sont différents.",argNote:"La commande est bonne, mais ses options ou arguments ne le sont pas. Vérifiez l’orthographe, les espaces et les options.",otherNote:"C’est une autre commande que celle demandée.",notThis:"Cette option ne correspond pas à la question.",prevQ:"Question précédente",appCard:"App Linuxulingo",appSubReady:"Installez-la pour un accès rapide hors ligne",appSubManual:"Ajoutez Linuxulingo à votre écran d’accueil",installed:"Linuxulingo installée !",iosInstall:"Touchez Partager (↑) puis « Sur l’écran d’accueil » pour installer Linuxulingo.",otherInstall:"Ouvrez le menu du navigateur (⋮) et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».",darkOn:"Thème sombre",lightOn:"Thème clair",streak:"Série",xpTip:"XP",heartsTip:"Cœurs",soundTip:"Son",themeTip:"Thème",backTip:"Retour",lessonN:n=>`Leçon ${n}`,unitN:n=>`Unité ${n}`,copyRight:"© 2026 Linuxulingo™. Tous droits réservés.",tmNote:"Linuxulingo™ est une application éducative indépendante et une marque propre. Linux® est une marque déposée de Linus Torvalds ; les noms de distros appartiennent à leurs propriétaires."},
+de:{guidebookBtn:"Leitfaden",reopenConcept:"Konzept",mentalModel:"Mentales Modell",keyCommands:"Wichtige Befehle",termExamples:"Terminal-Beispiele",distroAdaptLabel:"Unter",closeBtn:"Schließen",whyRight:"Warum das funktioniert:",whyWrong:"Was schiefging:",caseNote:"Richtiger Befehl, falsche Groß-/Kleinschreibung. Linux unterscheidet sie: LS und ls sind verschieden.",argNote:"Der Befehl stimmt, aber Optionen oder Argumente nicht. Prüfe Schreibweise, Leerzeichen und Optionen.",otherNote:"Das ist ein anderer Befehl als der, den die Aufgabe braucht.",notThis:"Diese Option passt nicht zur Frage.",prevQ:"Vorherige Frage",appCard:"Linuxulingo-App",appSubReady:"Für schnellen Offline-Zugriff installieren",appSubManual:"Linuxulingo zum Startbildschirm hinzufügen",installed:"Linuxulingo installiert!",iosInstall:"Tippe auf Teilen (↑) und dann auf „Zum Home-Bildschirm“, um Linuxulingo zu installieren.",otherInstall:"Öffne das Browsermenü (⋮) und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.",darkOn:"Dunkles Design",lightOn:"Helles Design",streak:"Serie",xpTip:"XP",heartsTip:"Herzen",soundTip:"Ton",themeTip:"Design",backTip:"Zurück",lessonN:n=>`Lektion ${n}`,unitN:n=>`Einheit ${n}`,copyRight:"© 2026 Linuxulingo™. Alle Rechte vorbehalten.",tmNote:"Linuxulingo™ ist eine unabhängige Lern-App und eigene Marke. Linux® ist eine eingetragene Marke von Linus Torvalds; Distro-Namen gehören ihren jeweiligen Inhabern."},
+it:{guidebookBtn:"Guida",reopenConcept:"Concetto",mentalModel:"Modello mentale",keyCommands:"Comandi chiave",termExamples:"Esempi da terminale",distroAdaptLabel:"Su",closeBtn:"Chiudi",whyRight:"Perché funziona:",whyWrong:"Cosa è andato storto:",caseNote:"Comando giusto, maiuscole sbagliate. Linux distingue maiuscole e minuscole: LS e ls sono diversi.",argNote:"Il comando è giusto, ma opzioni o argomenti no. Controlla ortografia, spazi e opzioni.",otherNote:"È un comando diverso da quello richiesto.",notThis:"Questa opzione non corrisponde alla domanda.",prevQ:"Domanda precedente",appCard:"App Linuxulingo",appSubReady:"Installa per un accesso rapido offline",appSubManual:"Aggiungi Linuxulingo alla schermata Home",installed:"Linuxulingo installata!",iosInstall:"Tocca Condividi (↑) poi «Aggiungi a Home» per installare Linuxulingo.",otherInstall:"Apri il menu del browser (⋮) e seleziona «Installa app» o «Aggiungi a schermata Home».",darkOn:"Tema scuro",lightOn:"Tema chiaro",streak:"Serie",xpTip:"XP",heartsTip:"Cuori",soundTip:"Audio",themeTip:"Tema",backTip:"Indietro",lessonN:n=>`Lezione ${n}`,unitN:n=>`Unità ${n}`,copyRight:"© 2026 Linuxulingo™. Tutti i diritti riservati.",tmNote:"Linuxulingo™ è un’app educativa indipendente e un marchio proprio. Linux® è un marchio registrato di Linus Torvalds; i nomi delle distro appartengono ai rispettivi proprietari."},
+pt:{guidebookBtn:"Guia",reopenConcept:"Conceito",mentalModel:"Modelo mental",keyCommands:"Comandos essenciais",termExamples:"Exemplos no terminal",distroAdaptLabel:"Em",closeBtn:"Fechar",whyRight:"Por que funciona:",whyWrong:"O que deu errado:",caseNote:"Comando certo, maiúsculas erradas. O Linux diferencia maiúsculas de minúsculas: LS e ls são diferentes.",argNote:"O comando está certo, mas as opções ou argumentos não. Confira ortografia, espaços e opções.",otherNote:"Esse é um comando diferente do que a tarefa pede.",notThis:"Essa opção não corresponde ao que a pergunta pede.",prevQ:"Pergunta anterior",appCard:"App Linuxulingo",appSubReady:"Instale para acesso rápido offline",appSubManual:"Adicione o Linuxulingo à tela inicial",installed:"Linuxulingo instalado!",iosInstall:"Toque em Compartilhar (↑) e depois em «Adicionar à Tela de Início» para instalar o Linuxulingo.",otherInstall:"Abra o menu do navegador (⋮) e selecione «Instalar aplicativo» ou «Adicionar à tela inicial».",darkOn:"Tema escuro",lightOn:"Tema claro",streak:"Sequência",xpTip:"XP",heartsTip:"Corações",soundTip:"Som",themeTip:"Tema",backTip:"Voltar",lessonN:n=>`Lição ${n}`,unitN:n=>`Unidade ${n}`,copyRight:"© 2026 Linuxulingo™. Todos os direitos reservados.",tmNote:"Linuxulingo™ é um app educacional independente e marca própria. Linux® é marca registrada de Linus Torvalds; nomes de distros pertencem aos seus respectivos donos."},
+ru:{guidebookBtn:"Справочник",reopenConcept:"Теория",mentalModel:"Мысленная модель",keyCommands:"Ключевые команды",termExamples:"Примеры в терминале",distroAdaptLabel:"В",closeBtn:"Закрыть",whyRight:"Почему это работает:",whyWrong:"Что пошло не так:",caseNote:"Команда верна, но регистр неверный. Linux различает регистр: LS и ls — разные команды.",argNote:"Команда верна, но опции или аргументы нет. Проверьте написание, пробелы и ключи.",otherNote:"Это другая команда, не та, что нужна в задании.",notThis:"Этот вариант не соответствует вопросу.",prevQ:"Предыдущий вопрос",appCard:"Приложение Linuxulingo",appSubReady:"Установите для быстрого доступа офлайн",appSubManual:"Добавьте Linuxulingo на главный экран",installed:"Linuxulingo установлен!",iosInstall:"Нажмите «Поделиться» (↑), затем «На экран „Домой“», чтобы установить Linuxulingo.",otherInstall:"Откройте меню браузера (⋮) и выберите «Установить приложение» или «Добавить на главный экран».",darkOn:"Тёмная тема",lightOn:"Светлая тема",streak:"Ударный режим",xpTip:"XP",heartsTip:"Сердца",soundTip:"Звук",themeTip:"Тема",backTip:"Назад",lessonN:n=>`Урок ${n}`,unitN:n=>`Раздел ${n}`,copyRight:"© 2026 Linuxulingo™. Все права защищены.",tmNote:"Linuxulingo™ — независимое учебное приложение и собственный бренд. Linux® — зарегистрированный товарный знак Линуса Торвальдса; названия дистрибутивов принадлежат их правообладателям."},
+ja:{guidebookBtn:"ガイドブック",reopenConcept:"解説",mentalModel:"メンタルモデル",keyCommands:"重要コマンド",termExamples:"ターミナル例",distroAdaptLabel:"対象:",closeBtn:"閉じる",whyRight:"うまくいく理由:",whyWrong:"どこが違ったか:",caseNote:"コマンドは合っていますが、大文字小文字が違います。Linuxでは LS と ls は別物です。",argNote:"コマンドは合っていますが、オプションや引数が違います。つづり、スペース、フラグを確認しましょう。",otherNote:"このタスクに必要なコマンドとは別のコマンドです。",notThis:"その選択肢は質問の内容と合っていません。",prevQ:"前の問題",appCard:"Linuxulingo アプリ",appSubReady:"オフラインでも素早くアクセスできるようにインストール",appSubManual:"Linuxulingo をホーム画面に追加",installed:"Linuxulingo をインストールしました！",iosInstall:"共有（↑）をタップし、「ホーム画面に追加」から Linuxulingo をインストールしてください。",otherInstall:"ブラウザのメニュー（⋮）を開き、「アプリをインストール」または「ホーム画面に追加」を選択してください。",darkOn:"ダークテーマ",lightOn:"ライトテーマ",streak:"連続記録",xpTip:"XP",heartsTip:"ハート",soundTip:"サウンド",themeTip:"テーマ",backTip:"戻る",lessonN:n=>`レッスン ${n}`,unitN:n=>`ユニット ${n}`,copyRight:"© 2026 Linuxulingo™. All rights reserved.",tmNote:"Linuxulingo™ は独立した学習アプリおよび独自ブランドです。Linux® は Linus Torvalds の登録商標であり、各ディストリビューション名は各所有者に帰属します。"},
+ko:{guidebookBtn:"가이드북",reopenConcept:"개념",mentalModel:"멘탈 모델",keyCommands:"핵심 명령어",termExamples:"터미널 예시",distroAdaptLabel:"배포판:",closeBtn:"닫기",whyRight:"작동하는 이유:",whyWrong:"무엇이 틀렸나:",caseNote:"명령어는 맞지만 대소문자가 틀렸습니다. 리눅스는 대소문자를 구분합니다: LS와 ls는 다릅니다.",argNote:"명령어는 맞지만 옵션이나 인자가 틀렸습니다. 철자, 공백, 플래그를 확인하세요.",otherNote:"이 문제에 필요한 명령어와 다른 명령어입니다.",notThis:"그 선택지는 질문과 맞지 않습니다.",prevQ:"이전 문제",appCard:"Linuxulingo 앱",appSubReady:"빠른 오프라인 접근을 위해 설치하세요",appSubManual:"홈 화면에 Linuxulingo 추가",installed:"Linuxulingo가 설치되었습니다!",iosInstall:"공유(↑)를 누른 뒤 '홈 화면에 추가'를 선택해 Linuxulingo를 설치하세요.",otherInstall:"브라우저 메뉴(⋮)에서 '앱 설치' 또는 '홈 화면에 추가'를 선택하세요.",darkOn:"다크 테마",lightOn:"라이트 테마",streak:"연속 학습",xpTip:"XP",heartsTip:"하트",soundTip:"소리",themeTip:"테마",backTip:"뒤로",lessonN:n=>`레슨 ${n}`,unitN:n=>`단원 ${n}`,copyRight:"© 2026 Linuxulingo™. All rights reserved.",tmNote:"Linuxulingo™는 독립 교육 앱이자 자체 브랜드입니다. Linux®는 Linus Torvalds의 등록 상표이며, 각 배포판 명칭은 해당 소유자에게 있습니다."},
+zh:{guidebookBtn:"指南",reopenConcept:"概念",mentalModel:"心智模型",keyCommands:"常用命令",termExamples:"终端示例",distroAdaptLabel:"发行版:",closeBtn:"关闭",whyRight:"为什么可行：",whyWrong:"哪里出错：",caseNote:"命令正确，但大小写不对。Linux 区分大小写：LS 和 ls 是不同的。",argNote:"命令正确，但选项或参数不对。请检查拼写、空格和选项。",otherNote:"这是与本题所需不同的命令。",notThis:"该选项与题目要求不符。",prevQ:"上一题",appCard:"Linuxulingo 应用",appSubReady:"安装以便快速离线访问",appSubManual:"将 Linuxulingo 添加到主屏幕",installed:"已安装 Linuxulingo！",iosInstall:"点击“分享”（↑），然后选择“添加到主屏幕”以安装 Linuxulingo。",otherInstall:"打开浏览器菜单（⋮），选择“安装应用”或“添加到主屏幕”。",darkOn:"深色主题",lightOn:"浅色主题",streak:"连续天数",xpTip:"XP",heartsTip:"红心",soundTip:"音效",themeTip:"主题",backTip:"返回",lessonN:n=>`第 ${n} 课`,unitN:n=>`第 ${n} 单元`,copyRight:"© 2026 Linuxulingo™. 保留所有权利。",tmNote:"Linuxulingo™ 为独立学习应用与自有品牌标识。Linux® 为 Linus Torvalds 的注册商标，各发行版名称归各自所有者所有。"},
+hi:{guidebookBtn:"गाइडबुक",reopenConcept:"अवधारणा",mentalModel:"मानसिक मॉडल",keyCommands:"मुख्य कमांड",termExamples:"टर्मिनल उदाहरण",distroAdaptLabel:"डिस्ट्रो:",closeBtn:"बंद करें",whyRight:"यह क्यों काम करता है:",whyWrong:"क्या गलत हुआ:",caseNote:"कमांड सही है, पर अक्षरों का केस गलत है। Linux केस-सेंसिटिव है: LS और ls अलग हैं।",argNote:"कमांड सही है, पर विकल्प या आर्गुमेंट गलत हैं। वर्तनी, स्पेस और फ़्लैग जाँचें।",otherNote:"यह उस कमांड से अलग है जो इस कार्य में चाहिए।",notThis:"यह विकल्प प्रश्न से मेल नहीं खाता।",prevQ:"पिछला प्रश्न",appCard:"Linuxulingo ऐप",appSubReady:"तेज़ ऑफ़लाइन पहुँच के लिए इंस्टॉल करें",appSubManual:"Linuxulingo को अपनी होम स्क्रीन में जोड़ें",installed:"Linuxulingo इंस्टॉल हो गया!",iosInstall:"Linuxulingo इंस्टॉल करने के लिए शेयर (↑) दबाएं और फिर 'Add to Home Screen' चुनें।",otherInstall:"ब्राउज़र मेनू (⋮) खोलें और 'Install app' या 'Add to Home screen' चुनें।",darkOn:"डार्क थीम",lightOn:"लाइट थीम",streak:"स्ट्रीक",xpTip:"XP",heartsTip:"दिल",soundTip:"ध्वनि",themeTip:"थीम",backTip:"पीछे",lessonN:n=>`पाठ ${n}`,unitN:n=>`इकाई ${n}`,copyRight:"© 2026 Linuxulingo™. सर्वाधिकार सुरक्षित।",tmNote:"Linuxulingo™, एक स्वतंत्र शैक्षिक ऐप और स्वयं का ब्रांड चिह्न है। Linux®, Linus Torvalds का पंजीकृत ट्रेडमार्क है; डिस्ट्रो नाम उनके संबंधित स्वामियों के हैं।"},
+tr:{guidebookBtn:"Rehber",reopenConcept:"Kavram",mentalModel:"Zihinsel Model",keyCommands:"Temel Komutlar",termExamples:"Terminal Örnekleri",distroAdaptLabel:"Dağıtım:",closeBtn:"Kapat",whyRight:"Neden işe yarar:",whyWrong:"Neyin yanlış gittiği:",caseNote:"Komut doğru ama büyük/küçük harf yanlış. Linux büyük/küçük harfe duyarlıdır: LS ve ls farklıdır.",argNote:"Komut doğru ama seçenekler veya argümanlar yanlış. Yazımı, boşlukları ve bayrakları kontrol et.",otherNote:"Bu, görevin istediği komuttan farklı bir komut.",notThis:"Bu seçenek sorunun istediğiyle uyuşmuyor.",prevQ:"Önceki soru",appCard:"Linuxulingo Uygulaması",appSubReady:"Hızlı çevrimdışı erişim için yükle",appSubManual:"Linuxulingo’yu ana ekranına ekle",installed:"Linuxulingo yüklendi!",iosInstall:"Linuxulingo’yu yüklemek için Paylaş (↑) simgesine dokun ve «Ana Ekrana Ekle»yi seç.",otherInstall:"Tarayıcı menüsünü (⋮) açıp «Uygulamayı yükle» veya «Ana ekrana ekle» seçeneğini seç.",darkOn:"Koyu tema",lightOn:"Açık tema",streak:"Seri",xpTip:"XP",heartsTip:"Canlar",soundTip:"Ses",themeTip:"Tema",backTip:"Geri",lessonN:n=>`Ders ${n}`,unitN:n=>`Ünite ${n}`,copyRight:"© 2026 Linuxulingo™. Tüm hakları saklıdır.",tmNote:"Linuxulingo™, bağımsız bir eğitim uygulaması ve kendi markasıdır. Linux®, Linus Torvalds’ın tescilli ticari markasıdır; dağıtım adları ilgili sahiplerine aittir."},
+nl:{guidebookBtn:"Gids",reopenConcept:"Concept",mentalModel:"Mentaal model",keyCommands:"Belangrijke commando's",termExamples:"Terminalvoorbeelden",distroAdaptLabel:"Op",closeBtn:"Sluiten",whyRight:"Waarom dit werkt:",whyWrong:"Wat er misging:",caseNote:"Juist commando, verkeerde hoofdletters. Linux is hoofdlettergevoelig: LS en ls zijn verschillend.",argNote:"Het commando klopt, maar de opties of argumenten niet. Controleer spelling, spaties en opties.",otherNote:"Dat is een ander commando dan deze opdracht nodig heeft.",notThis:"Die optie past niet bij de vraag.",prevQ:"Vorige vraag",appCard:"Linuxulingo-app",appSubReady:"Installeer voor snelle offline toegang",appSubManual:"Zet Linuxulingo op je beginscherm",installed:"Linuxulingo geïnstalleerd!",iosInstall:"Tik op Deel (↑) en kies ‘Zet op beginscherm’ om Linuxulingo te installeren.",otherInstall:"Open het browsermenu (⋮) en kies ‘App installeren’ of ‘Toevoegen aan startscherm’.",darkOn:"Donker thema",lightOn:"Licht thema",streak:"Reeks",xpTip:"XP",heartsTip:"Levens",soundTip:"Geluid",themeTip:"Thema",backTip:"Terug",lessonN:n=>`Les ${n}`,unitN:n=>`Onderdeel ${n}`,copyRight:"© 2026 Linuxulingo™. Alle rechten voorbehouden.",tmNote:"Linuxulingo™ is een onafhankelijke leer-app en eigen merk. Linux® is een gedeponeerd handelsmerk van Linus Torvalds; distronamen behoren toe aan hun respectieve eigenaren."},
+pl:{guidebookBtn:"Przewodnik",reopenConcept:"Koncepcja",mentalModel:"Model mentalny",keyCommands:"Kluczowe polecenia",termExamples:"Przykłady w terminalu",distroAdaptLabel:"W",closeBtn:"Zamknij",whyRight:"Dlaczego to działa:",whyWrong:"Co poszło nie tak:",caseNote:"Polecenie poprawne, ale wielkość liter zła. Linux rozróżnia wielkość liter: LS i ls to różne polecenia.",argNote:"Polecenie jest poprawne, ale opcje lub argumenty nie. Sprawdź pisownię, spacje i flagi.",otherNote:"To inne polecenie niż wymagane w zadaniu.",notThis:"Ta opcja nie pasuje do pytania.",prevQ:"Poprzednie pytanie",appCard:"Aplikacja Linuxulingo",appSubReady:"Zainstaluj, aby mieć szybki dostęp offline",appSubManual:"Dodaj Linuxulingo do ekranu głównego",installed:"Zainstalowano Linuxulingo!",iosInstall:"Stuknij Udostępnij (↑), a potem „Dodaj do ekranu głównego”, aby zainstalować Linuxulingo.",otherInstall:"Otwórz menu przeglądarki (⋮) i wybierz „Zainstaluj aplikację” lub „Dodaj do ekranu głównego”.",darkOn:"Ciemny motyw",lightOn:"Jasny motyw",streak:"Passa",xpTip:"XP",heartsTip:"Serca",soundTip:"Dźwięk",themeTip:"Motyw",backTip:"Wstecz",lessonN:n=>`Lekcja ${n}`,unitN:n=>`Moduł ${n}`,copyRight:"© 2026 Linuxulingo™. Wszelkie prawa zastrzeżone.",tmNote:"Linuxulingo™ to niezależna aplikacja edukacyjna i własna marka. Linux® jest zastrzeżonym znakiem towarowym Linusa Torvaldsa; nazwy dystrybucji należą do ich właścicieli."}
+};
+const ui=k=>{
+  const bundle=UI_TR[S.lang]||UI_TR.en;
+  return bundle[k]??UI_TR.en[k];
+};
+
+const LN_TR={
+en:["Meet the terminal","Look around","Files & folders","Install software","Know your distro","Update & remove","Power user","Read files","Redirect output","Permissions","Users","Find files","Get help","Pipes","Streams","Processes","Jobs","Network basics","Remote & ports","Disk space","Archives","Services","Logs & cron","Your distro toolkit","Final boss"],
+ar:["تعرّف على الطرفية","استكشف المكان","الملفات والمجلدات","تثبيت البرامج","تعرّف على توزيعتك","التحديث والإزالة","مستخدم متقدم","قراءة الملفات","إعادة توجيه المخرجات","الصلاحيات","المستخدمون","البحث عن الملفات","طلب المساعدة","الأنابيب","المجاري","العمليات","المهام","أساسيات الشبكة","الاتصال والمنافذ","مساحة القرص","الأرشيف","الخدمات","السجلات والمهام المجدولة","أدوات توزيعتك","التحدي النهائي"],
+es:["Conoce la terminal","Mira alrededor","Archivos y carpetas","Instalar software","Conoce tu distro","Actualizar y quitar","Usuario avanzado","Leer archivos","Redirigir salida","Permisos","Usuarios","Buscar archivos","Pedir ayuda","Tuberías","Flujos","Procesos","Tareas","Básicos de red","Remoto y puertos","Espacio en disco","Archivos comprimidos","Servicios","Registros y cron","Kit de tu distro","Jefe final"],
+fr:["Découvrir le terminal","Regarder autour","Fichiers et dossiers","Installer des logiciels","Connaître sa distro","Mettre à jour et supprimer","Utilisateur avancé","Lire les fichiers","Rediriger la sortie","Permissions","Utilisateurs","Trouver des fichiers","Obtenir de l’aide","Pipes","Flux","Processus","Jobs","Bases réseau","Accès distant et ports","Espace disque","Archives","Services","Journaux et cron","Outils de ta distro","Boss final"],
+de:["Terminal kennenlernen","Umschauen","Dateien & Ordner","Software installieren","Deine Distro kennen","Aktualisieren & entfernen","Power-User","Dateien lesen","Ausgabe umleiten","Berechtigungen","Benutzer","Dateien finden","Hilfe holen","Pipes","Datenströme","Prozesse","Jobs","Netzwerk-Grundlagen","Remote & Ports","Speicherplatz","Archive","Dienste","Logs & Cron","Distro-Werkzeuge","Endboss"],
+it:["Conosci il terminale","Guardati intorno","File e cartelle","Installa software","Conosci la tua distro","Aggiorna e rimuovi","Utente avanzato","Leggi i file","Redirigi l’output","Permessi","Utenti","Trova file","Chiedi aiuto","Pipe","Flussi","Processi","Job","Basi di rete","Remoto e porte","Spazio su disco","Archivi","Servizi","Log e cron","Strumenti della distro","Boss finale"],
+pt:["Conheça o terminal","Olhe ao redor","Arquivos e pastas","Instalar programas","Conheça sua distro","Atualizar e remover","Usuário avançado","Ler arquivos","Redirecionar saída","Permissões","Usuários","Buscar arquivos","Pedir ajuda","Pipes","Fluxos","Processos","Jobs","Básico de rede","Remoto e portas","Espaço em disco","Arquivos compactados","Serviços","Logs e cron","Kit da sua distro","Chefe final"],
+ru:["Знакомство с терминалом","Осмотримся","Файлы и папки","Установка программ","Знай свой дистрибутив","Обновление и удаление","Опытный пользователь","Чтение файлов","Перенаправление вывода","Права доступа","Пользователи","Поиск файлов","Получение справки","Конвейеры","Потоки","Процессы","Фоновые задачи","Основы сети","Удалённый вход и порты","Место на диске","Архивы","Службы","Логи и cron","Инструменты дистрибутива","Финальный босс"],
+ja:["ターミナルを知ろう","周囲を確認","ファイルとフォルダ","ソフトをインストール","ディストロを知ろう","更新と削除","パワーユーザー","ファイルを閲覧","出力のリダイレクト","権限","ユーザー","ファイル検索","ヘルプを見る","パイプ","ストリーム","プロセス","ジョブ","ネットワーク基礎","リモートとポート","ディスク容量","アーカイブ","サービス","ログとcron","ディストロのツール","最終ボス"],
+ko:["터미널 만나기","둘러보기","파일과 폴더","소프트웨어 설치","배포판 알아보기","업데이트와 삭제","파워 유저","파일 읽기","출력 리디렉션","권한","사용자","파일 찾기","도움말 보기","파이프","스트림","프로세스","작업","네트워크 기초","원격 접속과 포트","디스크 공간","아카이브","서비스","로그와 cron","배포판 도구","최종 보스"],
+zh:["认识终端","四处看看","文件与文件夹","安装软件","了解你的发行版","更新与卸载","高级用户","读取文件","重定向输出","权限","用户","查找文件","获取帮助","管道","数据流","进程","后台任务","网络基础","远程与端口","磁盘空间","归档压缩","服务","日志与 cron","发行版工具箱","终极 Boss"],
+hi:["टर्मिनल से मिलें","आस-पास देखें","फ़ाइलें और फ़ोल्डर","सॉफ़्टवेयर इंस्टॉल करें","अपना डिस्ट्रो जानें","अपडेट और हटाएं","पावर यूज़र","फ़ाइलें पढ़ें","आउटपुट रीडायरेक्ट करें","अनुमतियाँ","उपयोगकर्ता","फ़ाइलें खोजें","मदद लें","पाइप","स्ट्रीम","प्रक्रियाएँ","जॉब्स","नेटवर्क की बुनियादी बातें","रिमोट और पोर्ट","डिस्क स्पेस","आर्काइव","सेवाएँ","लॉग और cron","डिस्ट्रो टूलकिट","अंतिम बॉस"],
+tr:["Terminali tanı","Etrafa bak","Dosyalar ve klasörler","Yazılım kur","Dağıtımını tanı","Güncelle ve kaldır","Güçlü kullanıcı","Dosya okuma","Çıktıyı yönlendir","İzinler","Kullanıcılar","Dosya bulma","Yardım al","Borular","Akışlar","İşlemler","İşler","Ağ temelleri","Uzak ve portlar","Disk alanı","Arşivler","Servisler","Günlükler ve cron","Dağıtım araçları","Son boss"],
+nl:["Maak kennis met de terminal","Kijk rond","Bestanden & mappen","Software installeren","Ken je distro","Updaten & verwijderen","Power-user","Bestanden lezen","Uitvoer omleiden","Rechten","Gebruikers","Bestanden zoeken","Hulp krijgen","Pipes","Stromen","Processen","Taken","Netwerkbasis","Remote & poorten","Schijfruimte","Archieven","Services","Logs & cron","Distro-toolkit","Eindbaas"],
+pl:["Poznaj terminal","Rozejrzyj się","Pliki i foldery","Instalacja programów","Poznaj swoje distro","Aktualizacja i usuwanie","Zaawansowany użytkownik","Czytanie plików","Przekierowanie wyjścia","Uprawnienia","Użytkownicy","Wyszukiwanie plików","Uzyskanie pomocy","Potoki","Strumienie","Procesy","Zadania","Podstawy sieci","Zdalny dostęp i porty","Miejsce na dysku","Archiwa","Usługi","Logi i cron","Narzędzia distro","Finałowy boss"]
+};
+
+const DTAG={
+es:{ubuntu:"Amigable y popular",mint:"Fácil y familiar",debian:"Sólida y estable",fedora:"Actual y moderna",arch:"Constrúyela a tu manera",garuda:"Arch rápida y vistosa",omarchy:"Arch con Hyprland lista",manjaro:"Arch más sencilla",endeavouros:"Arch enfocada en terminal",opensuse:"Potente y pulida",popos:"Hecha para creadores y gamers",kali:"Para pruebas de seguridad",nixos:"Todo el sistema en un archivo",alpine:"Ligera y segura",gentoo:"Compílala tú mismo",zorin:"Ideal para venir de Windows",elementary:"Limpia y estilo Mac",void:"Independiente con runit",cachyos:"Arch optimizada para velocidad"},
+fr:{ubuntu:"Conviviale et populaire",mint:"Simple et familière",debian:"Solide et stable",fedora:"Récente et moderne",arch:"À votre façon",garuda:"Arch rapide et colorée",omarchy:"Arch avec Hyprland prête",manjaro:"Arch simplifiée",endeavouros:"Arch orientée terminal",opensuse:"Puissante et soignée",popos:"Pour créateurs et joueurs",kali:"Pour les tests de sécurité",nixos:"Tout le système en un fichier",alpine:"Légère et sécurisée",gentoo:"Compilée depuis les sources",zorin:"Douce pour venir de Windows",elementary:"Épurée façon Mac",void:"Indépendante avec runit",cachyos:"Arch taillée pour la vitesse"},
+de:{ubuntu:"Beliebt und einsteigerfreundlich",mint:"Einfach und vertraut",debian:"Felsfest und stabil",fedora:"Aktuell und modern",arch:"Ganz nach deinem Stil",garuda:"Schnelles, buntes Arch",omarchy:"Arch mit Hyprland startklar",manjaro:"Arch leicht gemacht",endeavouros:"Terminal-nahes Arch",opensuse:"Stark und durchdacht",popos:"Für Macher und Gamer",kali:"Für Sicherheitstests",nixos:"Das ganze System in einer Datei",alpine:"Winzig und sicher",gentoo:"Selbst aus Quellcode gebaut",zorin:"Leichter Umstieg von Windows",elementary:"Aufgeräumt wie macOS",void:"Unabhängig mit runit",cachyos:"Auf Tempo getrimmtes Arch"},
+ar:{ubuntu:"سهلة وشائعة",mint:"بسيطة ومألوفة",debian:"صلبة ومستقرة",fedora:"حديثة ومتجددة",arch:"ابنِها بطريقتك",garuda:"آرش سريعة وجميلة",omarchy:"آرش مع Hyprland جاهزة",manjaro:"آرش بشكل أسهل",endeavouros:"آرش صديقة للطرفية",opensuse:"قوية ومتقنة",popos:"للمبدعين واللاعبين",kali:"لاختبارات الأمان",nixos:"النظام كاملًا في ملف واحد",alpine:"خفيفة وآمنة",gentoo:"ابنِها من المصدر",zorin:"مناسبة لمحوّلي ويندوز",elementary:"نظيفة وشبيهة بماك",void:"مستقلة مع runit",cachyos:"آرش محسّنة للسرعة"},
+ru:{ubuntu:"Дружелюбный и популярный",mint:"Простой и привычный",debian:"Надёжный и стабильный",fedora:"Свежий и современный",arch:"Соберите под себя",garuda:"Красивый и быстрый Arch",omarchy:"Arch с Hyprland из коробки",manjaro:"Простой Arch",endeavouros:"Arch для работы в терминале",opensuse:"Мощный и продуманный",popos:"Для создателей и игроков",kali:"Для тестов безопасности",nixos:"Вся система в одном файле",alpine:"Крошечный и безопасный",gentoo:"Сборка из исходного кода",zorin:"Удобно после Windows",elementary:"Аккуратный в стиле macOS",void:"Независимый с runit",cachyos:"Arch с упором на скорость"},
+ja:{ubuntu:"親しみやすく人気",mint:"簡単でわかりやすい",debian:"堅牢で安定",fedora:"最新でモダン",arch:"自分好みに構築",garuda:"高速で華やかなArch",omarchy:"Hyprland搭載Arch",manjaro:"扱いやすいArch",endeavouros:"ターミナル重視のArch",opensuse:"強力で洗練された設計",popos:"開発者やゲーマー向け",kali:"セキュリティテスト向け",nixos:"全設定を1ファイルで管理",alpine:"超軽量でセキュア",gentoo:"ソースからビルド",zorin:"Windowsからの移行に最適",elementary:"シンプルでMac風",void:"runit採用の独立系",cachyos:"速度重視に最適化されたArch"},
+ko:{ubuntu:"친숙하고 인기 많은 배포판",mint:"쉽고 익숙한 환경",debian:"탄탄하고 안정적",fedora:"최신 기술 중심",arch:"원하는 대로 직접 구성",garuda:"빠르고 화려한 Arch",omarchy:"Hyprland 기본 탑재 Arch",manjaro:"더 쉬워진 Arch",endeavouros:"터미널 친화적 Arch",opensuse:"강력하고 완성도 높음",popos:"제작자와 게이머를 위해",kali:"보안 테스트용",nixos:"전체 시스템을 한 파일로",alpine:"가볍고 안전한 구조",gentoo:"소스 코드로 직접 빌드",zorin:"Windows 전환자에게 적합",elementary:"깔끔한 Mac 스타일",void:"runit 기반 독립 배포판",cachyos:"속도에 최적화된 Arch"},
+zh:{ubuntu:"友好且流行",mint:"简单易上手",debian:"稳如磐石",fedora:"前沿且现代",arch:"按你的方式定制",garuda:"流畅华丽的 Arch",omarchy:"开箱即用 Hyprland 的 Arch",manjaro:"更简单的 Arch",endeavouros:"贴近终端的 Arch",opensuse:"强大且精致",popos:"为创作者与玩家打造",kali:"面向安全测试",nixos:"单一文件声明整个系统",alpine:"小巧且安全",gentoo:"从源码编译构建",zorin:"适合从 Windows 切换",elementary:"简洁的 Mac 风格",void:"采用 runit 的独立发行版",cachyos:"为速度调优的 Arch"},
+it:{ubuntu:"Amichevole e popolare",mint:"Facile e familiare",debian:"Solida e stabile",fedora:"Recente e moderna",arch:"Costruiscila a modo tuo",garuda:"Arch veloce e curata",omarchy:"Arch con Hyprland pronta",manjaro:"Arch più semplice",endeavouros:"Arch amica del terminale",opensuse:"Potente e rifinita",popos:"Per creativi e gamer",kali:"Per test di sicurezza",nixos:"L’intero sistema in un file",alpine:"Leggera e sicura",gentoo:"Compilata dai sorgenti",zorin:"Ideale arrivando da Windows",elementary:"Pulita in stile macOS",void:"Indipendente con runit",cachyos:"Arch ottimizzata per velocità"},
+pt:{ubuntu:"Amigável e popular",mint:"Fácil e familiar",debian:"Sólida e estável",fedora:"Atual e moderna",arch:"Monte do seu jeito",garuda:"Arch rápida e bonita",omarchy:"Arch com Hyprland pronta",manjaro:"Arch descomplicado",endeavouros:"Arch amigável ao terminal",opensuse:"Poderosa e polida",popos:"Feito para criadores e gamers",kali:"Para testes de segurança",nixos:"Sistema inteiro em um arquivo",alpine:"Leve e seguro",gentoo:"Compilado do código-fonte",zorin:"Fácil para quem vem do Windows",elementary:"Limpo no estilo Mac",void:"Independente com runit",cachyos:"Arch focada em velocidade"},
+hi:{ubuntu:"सरल और लोकप्रिय",mint:"आसान और परिचित",debian:"मज़बूत और स्थिर",fedora:"नवीन और आधुनिक",arch:"अपने तरीके से बनाएं",garuda:"तेज़ और सुंदर Arch",omarchy:"Hyprland के साथ तैयार Arch",manjaro:"आसान बनाया गया Arch",endeavouros:"टर्मिनल-अनुकूल Arch",opensuse:"शक्तिशाली और परिष्कृत",popos:"निर्माताओं और गेमर्स के लिए",kali:"सुरक्षा परीक्षण के लिए",nixos:"पूरा सिस्टम एक फ़ाइल में",alpine:"हल्का और सुरक्षित",gentoo:"सोर्स से कंपाइल करें",zorin:"Windows से आने वालों के लिए",elementary:"साफ़ और Mac जैसा",void:"runit के साथ स्वतंत्र",cachyos:"गति के लिए ट्यून किया गया Arch"},
+tr:{ubuntu:"Dost canlısı ve popüler",mint:"Kolay ve tanıdık",debian:"Sağlam ve kararlı",fedora:"Güncel ve modern",arch:"Kendi tarzında kur",garuda:"Hızlı ve şık Arch",omarchy:"Hyprland hazır Arch",manjaro:"Daha kolay Arch",endeavouros:"Terminal dostu Arch",opensuse:"Güçlü ve özenli",popos:"Üreticiler ve oyuncular için",kali:"Güvenlik testleri için",nixos:"Tüm sistem tek dosyada",alpine:"Küçük ve güvenli",gentoo:"Kaynak koddan derle",zorin:"Windows geçişi için ideal",elementary:"Sade ve Mac benzeri",void:"runit kullanan bağımsız dağıtım",cachyos:"Hız için optimize edilmiş Arch"},
+nl:{ubuntu:"Vriendelijk en populair",mint:"Makkelijk en vertrouwd",debian:"Rotsvast en stabiel",fedora:"Actueel en modern",arch:"Bouw het op jouw manier",garuda:"Snel en kleurrijk Arch",omarchy:"Arch met Hyprland klaar",manjaro:"Arch eenvoudiger gemaakt",endeavouros:"Terminalvriendelijk Arch",opensuse:"Krachtig en verzorgd",popos:"Voor makers en gamers",kali:"Voor beveiligingstests",nixos:"Je hele systeem in één bestand",alpine:"Klein en veilig",gentoo:"Compileer het zelf",zorin:"Soepel vanaf Windows",elementary:"Strak in Mac-stijl",void:"Onafhankelijk met runit",cachyos:"Arch getuned op snelheid"},
+pl:{ubuntu:"Przyjazny i popularny",mint:"Prosty i znajomy",debian:"Niezawodny i stabilny",fedora:"Świeży i nowoczesny",arch:"Zbuduj po swojemu",garuda:"Szybki i efektowny Arch",omarchy:"Arch z Hyprland od startu",manjaro:"Prostszy Arch",endeavouros:"Arch przyjazny terminalowi",opensuse:"Mocny i dopracowany",popos:"Dla twórców i graczy",kali:"Do testów bezpieczeństwa",nixos:"Cały system w jednym pliku",alpine:"Lekki i bezpieczny",gentoo:"Kompilowany ze źródeł",zorin:"Wygodny po Windowsie",elementary:"Czysty w stylu Mac",void:"Niezależny z runit",cachyos:"Arch zoptymalizowany pod szybkość"}
+};
+
+const QTR={
+es:{
+"What is the terminal used for?":"¿Para qué sirve la terminal?",
+"Typing commands to control the computer":"Escribir comandos para controlar el equipo",
+"Watching videos":"Ver videos","Editing photos":"Editar fotos","Printing documents":"Imprimir documentos",
+"It’s a text window where you give instructions.":"Es una ventana de texto donde das instrucciones.",
+"Which command lists what is inside a folder?":"¿Qué comando lista lo que hay dentro de una carpeta?",
+"Think “list”.":"Piensa en «list» (listar).",
+"Which command shows which folder you are in?":"¿Qué comando muestra en qué carpeta estás?",
+"pwd = print working directory.":"pwd = print working directory (directorio de trabajo actual).",
+"Is LS the same as ls on Linux?":"¿Es LS igual que ls en Linux?",
+"No, Linux is case-sensitive":"No, Linux distingue mayúsculas y minúsculas","Yes, always":"Sí, siempre","Only inside folders":"Solo dentro de carpetas","Only with sudo":"Solo con sudo",
+"Capital letters matter.":"Las mayúsculas y minúsculas importan.",
+"You are in your home folder. List the files here.":"Estás en tu carpeta personal. Lista los archivos aquí.",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"Una L minúscula (no el número 1) y luego s. Viene de «list».",
+"Show which folder you are in.":"Muestra en qué carpeta estás.",
+"Three letters: print working directory.":"Tres letras: print working directory.",
+"Move into a folder named docs.":"Entra en una carpeta llamada docs.",
+"Use cd, then the folder name. All lowercase.":"Usa cd y luego el nombre de la carpeta. Todo en minúsculas.",
+"What does cd .. do?":"¿Qué hace cd ..?",
+"Goes up one folder":"Sube a la carpeta superior","Deletes the folder":"Borra la carpeta","Lists hidden files":"Lista archivos ocultos","Opens a new terminal":"Abre una nueva terminal",
+"The two dots mean “the folder above”.":"Los dos puntos significan «la carpeta de arriba».",
+"Go back to your home folder.":"Vuelve a tu carpeta personal.",
+"Type cd and the ~ symbol (or just cd).":"Escribe cd y el símbolo ~ (o solo cd)."
+},
+fr:{
+"What is the terminal used for?":"À quoi sert le terminal ?",
+"Typing commands to control the computer":"Taper des commandes pour contrôler l’ordinateur",
+"Watching videos":"Regarder des vidéos","Editing photos":"Retoucher des photos","Printing documents":"Imprimer des documents",
+"It’s a text window where you give instructions.":"C’est une fenêtre texte où vous donnez des instructions.",
+"Which command lists what is inside a folder?":"Quelle commande liste le contenu d’un dossier ?",
+"Think “list”.":"Pensez à « list ».",
+"Which command shows which folder you are in?":"Quelle commande affiche le dossier actuel ?",
+"pwd = print working directory.":"pwd = print working directory (répertoire de travail).",
+"Is LS the same as ls on Linux?":"LS est-il identique à ls sous Linux ?",
+"No, Linux is case-sensitive":"Non, Linux est sensible à la casse","Yes, always":"Oui, toujours","Only inside folders":"Uniquement dans un dossier","Only with sudo":"Uniquement avec sudo",
+"Capital letters matter.":"Les majuscules et minuscules comptent.",
+"You are in your home folder. List the files here.":"Vous êtes dans votre dossier personnel. Listez les fichiers ici.",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"Un L minuscule (pas le chiffre 1), puis s. Pour « list ».",
+"Show which folder you are in.":"Affichez dans quel dossier vous vous trouvez.",
+"Three letters: print working directory.":"Trois lettres : print working directory.",
+"Move into a folder named docs.":"Déplacez-vous dans le dossier docs.",
+"Use cd, then the folder name. All lowercase.":"Utilisez cd puis le nom du dossier, en minuscules.",
+"What does cd .. do?":"Que fait cd .. ?",
+"Goes up one folder":"Remonte d’un dossier","Deletes the folder":"Supprime le dossier","Lists hidden files":"Liste les fichiers cachés","Opens a new terminal":"Ouvre un nouveau terminal",
+"The two dots mean “the folder above”.":"Les deux points signifient « le dossier parent ».",
+"Go back to your home folder.":"Revenez à votre dossier personnel.",
+"Type cd and the ~ symbol (or just cd).":"Tapez cd et le symbole ~ (ou simplement cd)."
+},
+de:{
+"What is the terminal used for?":"Wozu benutzt man das Terminal?",
+"Typing commands to control the computer":"Befehle tippen, um den Computer zu steuern",
+"Watching videos":"Videos ansehen","Editing photos":"Fotos bearbeiten","Printing documents":"Dokumente drucken",
+"It’s a text window where you give instructions.":"Es ist ein Textfenster, in dem du Anweisungen gibst.",
+"Which command lists what is inside a folder?":"Welcher Befehl listet den Inhalt eines Ordners auf?",
+"Think “list”.":"Denk an „list“.",
+"Which command shows which folder you are in?":"Welcher Befehl zeigt, in welchem Ordner du bist?",
+"pwd = print working directory.":"pwd = print working directory (aktuelles Verzeichnis).",
+"Is LS the same as ls on Linux?":"Ist LS unter Linux dasselbe wie ls?",
+"No, Linux is case-sensitive":"Nein, Linux unterscheidet Groß- und Kleinschreibung","Yes, always":"Ja, immer","Only inside folders":"Nur in Ordnern","Only with sudo":"Nur mit sudo",
+"Capital letters matter.":"Groß- und Kleinschreibung ist wichtig.",
+"You are in your home folder. List the files here.":"Du bist in deinem Heimatordner. Liste hier die Dateien auf.",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"Ein kleines L (nicht die 1), dann s. Steht für „list“.",
+"Show which folder you are in.":"Zeige, in welchem Ordner du bist.",
+"Three letters: print working directory.":"Drei Buchstaben: print working directory.",
+"Move into a folder named docs.":"Wechsle in den Ordner docs.",
+"Use cd, then the folder name. All lowercase.":"Nutze cd und dann den Ordnernamen, alles klein.",
+"What does cd .. do?":"Was macht cd ..?",
+"Goes up one folder":"Geht einen Ordner nach oben","Deletes the folder":"Löscht den Ordner","Lists hidden files":"Listet versteckte Dateien","Opens a new terminal":"Öffnet ein neues Terminal",
+"The two dots mean “the folder above”.":"Die zwei Punkte bedeuten „der übergeordnete Ordner“.",
+"Go back to your home folder.":"Gehe zurück in deinen Heimatordner.",
+"Type cd and the ~ symbol (or just cd).":"Tippe cd und das ~-Zeichen (oder nur cd)."
+},
+ar:{
+"What is the terminal used for?":"ما فائدة الطرفية (Terminal)؟",
+"Typing commands to control the computer":"كتابة الأوامر للتحكم في الحاسوب",
+"Watching videos":"مشاهدة الفيديوهات","Editing photos":"تعديل الصور","Printing documents":"طباعة المستندات",
+"It’s a text window where you give instructions.":"هي نافذة نصية تكتب فيها التعليمات.",
+"Which command lists what is inside a folder?":"ما الأمر الذي يعرض ما بداخل المجلد؟",
+"Think “list”.":"تذكّر كلمة list (قائمة).",
+"Which command shows which folder you are in?":"ما الأمر الذي يوضح المجلد الحالي؟",
+"pwd = print working directory.":"pwd = print working directory (مسار المجلد الحالي).",
+"Is LS the same as ls on Linux?":"هل LS و ls متطابقان في لينكس؟",
+"No, Linux is case-sensitive":"لا، لينكس حساس لحالة الأحرف","Yes, always":"نعم، دائمًا","Only inside folders":"داخل المجلدات فقط","Only with sudo":"مع sudo فقط",
+"Capital letters matter.":"الأحرف الكبيرة والصغيرة تفرق.",
+"You are in your home folder. List the files here.":"أنت في مجلدك الرئيسي. اعرض الملفات هنا.",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"حرف L صغير (وليس الرقم 1)، ثم s. يرمز إلى list (قائمة).",
+"Show which folder you are in.":"أظهر المجلد الذي تتواجد فيه.",
+"Three letters: print working directory.":"ثلاثة أحرف: print working directory.",
+"Move into a folder named docs.":"انتقل إلى مجلد باسم docs.",
+"Use cd, then the folder name. All lowercase.":"اكتب cd ثم اسم المجلد، وجميعها بأحرف صغيرة.",
+"What does cd .. do?":"ماذا يفعل الأمر cd ..؟",
+"Goes up one folder":"ينتقل إلى المجلد الأعلى","Deletes the folder":"يحذف المجلد","Lists hidden files":"يعرض الملفات المخفية","Opens a new terminal":"يفتح طرفية جديدة",
+"The two dots mean “the folder above”.":"النقطتان تعنيان «المجلد الأعلى».",
+"Go back to your home folder.":"ارجع إلى مجلدك الرئيسي.",
+"Type cd and the ~ symbol (or just cd).":"اكتب cd والرمز ~ (أو اكتب cd فقط).",
+"The terminal lets you control your computer by typing commands. You type a command, press Enter, and Linux does it. No mouse needed!":"تتيح لك الطرفية التحكم في حاسوبك بكتابة الأوامر. اكتب الأمر واضغط Enter وسينفذه لينكس. دون الحاجة إلى فأرة!",
+"You always start in your home folder. pwd shows where you are, ls lists what is inside, and cd moves you into another folder.":"تبدأ دائمًا في مجلدك الرئيسي. يوضح pwd مكانك، ويعرض ls ما بداخله، وينقلك cd إلى مجلد آخر.",
+"Files and folders are managed with short commands: touch makes an empty file, mkdir makes a folder, cp copies, mv moves or renames, and rm removes.":"تُدار الملفات والمجلدات بأوامر قصيرة: ينشئ touch ملفًا فارغًا، وينشئ mkdir مجلدًا، وينسخ cp، وينقل mv أو يعيد التسمية، ويحذف rm.",
+"Create an empty file named notes.txt.":"أنشئ ملفًا فارغًا باسم notes.txt.",
+"touch creates a new file if it does not exist.":"ينشئ touch ملفًا جديدًا إذا لم يكن موجودًا.",
+"Create a new folder named projects.":"أنشئ مجلدًا جديدًا باسم projects.",
+"mkdir = make directory.":"mkdir = make directory (إنشاء مجلد).",
+"Copy notes.txt into the folder projects.":"انسخ notes.txt إلى المجلد projects.",
+"cp = copy: cp <source> <destination>.":"cp = copy (نسخ): cp <المصدر> <الوجهة>.",
+"Move notes.txt into the folder projects.":"انقل notes.txt إلى المجلد projects.",
+"mv = move: mv <source> <destination>.":"mv = move (نقل): mv <المصدر> <الوجهة>.",
+"Delete the file old.txt.":"احذف الملف old.txt.",
+"rm = remove.":"rm = remove (حذف).",
+"Install the package htop.":"ثبّت الحزمة htop.",
+"Remove the package htop.":"أزل الحزمة htop.",
+"Search for a package named vlc.":"ابحث عن حزمة باسم vlc.",
+"Update all installed packages.":"حدّث جميع الحزم المثبتة.",
+"Show the kernel version.":"أظهر إصدار النواة."
+},
+ru:{
+"What is the terminal used for?":"Для чего нужен терминал?",
+"Typing commands to control the computer":"Ввод команд для управления компьютером",
+"Watching videos":"Просмотр видео","Editing photos":"Редактирование фото","Printing documents":"Печать документов",
+"It’s a text window where you give instructions.":"Это текстовое окно, в котором вы задаёте команды.",
+"Which command lists what is inside a folder?":"Какая команда показывает содержимое папки?",
+"Think “list”.":"Вспомните слово «list» (список).",
+"Which command shows which folder you are in?":"Какая команда показывает текущую папку?",
+"pwd = print working directory.":"pwd = print working directory (текущий каталог).",
+"Is LS the same as ls on Linux?":"Одинаковы ли LS и ls в Linux?",
+"No, Linux is case-sensitive":"Нет, Linux чувствителен к регистру","Yes, always":"Да, всегда","Only inside folders":"Только внутри папок","Only with sudo":"Только с sudo",
+"Capital letters matter.":"Регистр букв имеет значение.",
+"You are in your home folder. List the files here.":"Вы в домашней папке. Выведите список файлов здесь.",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"Строчная L (не единица), затем s. От слова «list».",
+"Show which folder you are in.":"Покажите, в какой папке вы находитесь.",
+"Three letters: print working directory.":"Три буквы: print working directory.",
+"Move into a folder named docs.":"Перейдите в папку docs.",
+"Use cd, then the folder name. All lowercase.":"Введите cd, затем имя папки в нижнем регистре.",
+"What does cd .. do?":"Что делает cd ..?",
+"Goes up one folder":"Переходит на уровень выше","Deletes the folder":"Удаляет папку","Lists hidden files":"Показывает скрытые файлы","Opens a new terminal":"Открывает новый терминал",
+"The two dots mean “the folder above”.":"Две точки означают «родительская папка».",
+"Go back to your home folder.":"Вернитесь в домашнюю папку.",
+"Type cd and the ~ symbol (or just cd).":"Введите cd и символ ~ (или просто cd)."
+},
+ja:{
+"What is the terminal used for?":"ターミナルは何のために使いますか？",
+"Typing commands to control the computer":"コマンドを入力してコンピュータを操作する",
+"Watching videos":"動画を見る","Editing photos":"写真を編集する","Printing documents":"書類を印刷する",
+"It’s a text window where you give instructions.":"文字で指示を出すテキスト画面です。",
+"Which command lists what is inside a folder?":"フォルダの中身を一覧表示するコマンドはどれ？",
+"Think “list”.":"「list（一覧）」を思い出しましょう。",
+"Which command shows which folder you are in?":"今いるフォルダを表示するコマンドはどれ？",
+"pwd = print working directory.":"pwd = print working directory（現在の作業ディレクトリ）。",
+"Is LS the same as ls on Linux?":"LinuxでLSとlsは同じですか？",
+"No, Linux is case-sensitive":"いいえ、Linuxは大文字と小文字を区別します","Yes, always":"はい、常に同じ","Only inside folders":"フォルダの中だけ","Only with sudo":"sudo使用時だけ",
+"Capital letters matter.":"大文字と小文字は区別されます。",
+"You are in your home folder. List the files here.":"ホームフォルダにいます。ここにあるファイルを一覧表示しましょう。",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"小文字のL（数字の1ではない）のあとにs。「list」の略です。",
+"Show which folder you are in.":"今いるフォルダを表示しましょう。",
+"Three letters: print working directory.":"3文字：print working directory。",
+"Move into a folder named docs.":"docsというフォルダに移動しましょう。",
+"Use cd, then the folder name. All lowercase.":"cd のあとにフォルダ名（すべて小文字）を入力します。",
+"What does cd .. do?":"cd .. は何をしますか？",
+"Goes up one folder":"1つ上のフォルダへ移動する","Deletes the folder":"フォルダを削除する","Lists hidden files":"隠しファイルを表示する","Opens a new terminal":"新しいターミナルを開く",
+"The two dots mean “the folder above”.":"2つのドットは「1つ上のフォルダ」を意味します。",
+"Go back to your home folder.":"ホームフォルダに戻りましょう。",
+"Type cd and the ~ symbol (or just cd).":"cd と ~ を入力します（または cd だけでも可）。"
+},
+ko:{
+"What is the terminal used for?":"터미널은 무엇에 사용하나요?",
+"Typing commands to control the computer":"명령어를 입력해 컴퓨터를 제어하기 위해",
+"Watching videos":"동영상 시청","Editing photos":"사진 편집","Printing documents":"문서 인쇄",
+"It’s a text window where you give instructions.":"명령을 내리는 텍스트 창입니다.",
+"Which command lists what is inside a folder?":"폴더 안의 내용을 나열하는 명령어는?",
+"Think “list”.":"‘list(목록)’를 떠올려 보세요.",
+"Which command shows which folder you are in?":"현재 위치한 폴더를 보여주는 명령어는?",
+"pwd = print working directory.":"pwd = print working directory(현재 작업 디렉터리).",
+"Is LS the same as ls on Linux?":"리눅스에서 LS와 ls는 같나요?",
+"No, Linux is case-sensitive":"아니요, 리눅스는 대소문자를 구분합니다","Yes, always":"네, 항상 같습니다","Only inside folders":"폴더 안에서만","Only with sudo":"sudo를 쓸 때만",
+"Capital letters matter.":"대소문자가 중요합니다.",
+"You are in your home folder. List the files here.":"홈 폴더에 있습니다. 이곳의 파일 목록을 출력하세요.",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"소문자 L(숫자 1 아님) 뒤에 s. ‘list’의 약자입니다.",
+"Show which folder you are in.":"현재 어떤 폴더에 있는지 보여주세요.",
+"Three letters: print working directory.":"세 글자: print working directory.",
+"Move into a folder named docs.":"docs 폴더로 이동하세요.",
+"Use cd, then the folder name. All lowercase.":"cd 뒤에 폴더 이름을 소문자로 입력하세요.",
+"What does cd .. do?":"cd .. 는 어떤 동작을 하나요?",
+"Goes up one folder":"상위 폴더로 이동합니다","Deletes the folder":"폴더를 삭제합니다","Lists hidden files":"숨김 파일을 나열합니다","Opens a new terminal":"새 터미널을 엽니다",
+"The two dots mean “the folder above”.":"점 두 개는 ‘바로 위 폴더’를 뜻합니다.",
+"Go back to your home folder.":"홈 폴더로 돌아가세요.",
+"Type cd and the ~ symbol (or just cd).":"cd 와 ~ 기호를 입력하세요(또는 cd 만 입력)."
+},
+zh:{
+"What is the terminal used for?":"终端通常用来做什么？",
+"Typing commands to control the computer":"输入命令来控制计算机",
+"Watching videos":"看视频","Editing photos":"修图片","Printing documents":"打印文档",
+"It’s a text window where you give instructions.":"它是输入指令的文本窗口。",
+"Which command lists what is inside a folder?":"哪个命令可以列出文件夹里的内容？",
+"Think “list”.":"想想“list”（列表）。",
+"Which command shows which folder you are in?":"哪个命令显示你当前所在的文件夹？",
+"pwd = print working directory.":"pwd = print working directory（打印当前工作目录）。",
+"Is LS the same as ls on Linux?":"在 Linux 中 LS 和 ls 一样吗？",
+"No, Linux is case-sensitive":"不一样，Linux 区分大小写","Yes, always":"是的，一直一样","Only inside folders":"只在文件夹内","Only with sudo":"仅在使用 sudo 时",
+"Capital letters matter.":"大小写很重要。",
+"You are in your home folder. List the files here.":"你现在在主目录中，列出这里的文件。",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"小写字母 l（不是数字 1）加 s，代表“list”。",
+"Show which folder you are in.":"显示你当前所在的文件夹。",
+"Three letters: print working directory.":"三个字母：print working directory。",
+"Move into a folder named docs.":"进入名为 docs 的文件夹。",
+"Use cd, then the folder name. All lowercase.":"输入 cd 和文件夹名，全部小写。",
+"What does cd .. do?":"cd .. 有什么作用？",
+"Goes up one folder":"返回上一级文件夹","Deletes the folder":"删除文件夹","Lists hidden files":"列出隐藏文件","Opens a new terminal":"打开新终端",
+"The two dots mean “the folder above”.":"两个点表示“上一级文件夹”。",
+"Go back to your home folder.":"回到你的主目录。",
+"Type cd and the ~ symbol (or just cd).":"输入 cd 和 ~ 符号（或只输入 cd）。"
+},
+hi:{
+"What is the terminal used for?":"टर्मिनल का उपयोग किसलिए किया जाता है?",
+"Typing commands to control the computer":"कंप्यूटर को नियंत्रित करने के लिए कमांड लिखना",
+"Watching videos":"वीडियो देखना","Editing photos":"फ़ोटो संपादित करना","Printing documents":"दस्तावेज़ प्रिंट करना",
+"It’s a text window where you give instructions.":"यह एक टेक्स्ट विंडो है जहाँ आप निर्देश देते हैं।",
+"Which command lists what is inside a folder?":"फ़ोल्डर के अंदर क्या है, यह कौन-सी कमांड दिखाती है?",
+"Think “list”.":"“list” याद रखें।",
+"Which command shows which folder you are in?":"आप किस फ़ोल्डर में हैं, यह कौन-सी कमांड दिखाती है?",
+"pwd = print working directory.":"pwd = print working directory (वर्तमान कार्य निर्देशिका)।",
+"Is LS the same as ls on Linux?":"क्या Linux में LS और ls एक ही हैं?",
+"No, Linux is case-sensitive":"नहीं, Linux में बड़े और छोटे अक्षरों का अंतर होता है","Yes, always":"हाँ, हमेशा","Only inside folders":"केवल फ़ोल्डर के अंदर","Only with sudo":"केवल sudo के साथ",
+"Capital letters matter.":"अक्षरों का केस मायने रखता है।",
+"You are in your home folder. List the files here.":"आप अपने होम फ़ोल्डर में हैं। यहाँ की फ़ाइलें सूचीबद्ध करें।",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"छोटा L (अंक 1 नहीं), फिर s। यह “list” के लिए है।",
+"Show which folder you are in.":"दिखाएं कि आप किस फ़ोल्डर में हैं।",
+"Three letters: print working directory.":"तीन अक्षर: print working directory।",
+"Move into a folder named docs.":"docs नाम के फ़ोल्डर में जाएं।",
+"Use cd, then the folder name. All lowercase.":"cd लिखें, फिर फ़ोल्डर का नाम, सब छोटे अक्षरों में।",
+"What does cd .. do?":"cd .. क्या करता है?",
+"Goes up one folder":"एक फ़ोल्डर ऊपर जाता है","Deletes the folder":"फ़ोल्डर हटाता है","Lists hidden files":"छिपी फ़ाइलें दिखाता है","Opens a new terminal":"नया टर्मिनल खोलता है",
+"The two dots mean “the folder above”.":"दो बिंदुओं का अर्थ है “ऊपर वाला फ़ोल्डर”।",
+"Go back to your home folder.":"अपने होम फ़ोल्डर पर वापस जाएं।",
+"Type cd and the ~ symbol (or just cd).":"cd और ~ चिह्न लिखें (या केवल cd)।",
+"Install the package htop.":"htop पैकेज इंस्टॉल करें।",
+"Remove the package htop.":"htop पैकेज हटाएं।",
+"Search for a package named vlc.":"vlc नाम का पैकेज खोजें।",
+"Update all installed packages.":"सभी इंस्टॉल किए गए पैकेज अपडेट करें।",
+"Show the kernel version.":"कर्नेल संस्करण दिखाएं।"
+},
+tr:{
+"What is the terminal used for?":"Terminal ne için kullanılır?",
+"Typing commands to control the computer":"Bilgisayarı yönetmek için komut yazmak",
+"Watching videos":"Video izlemek","Editing photos":"Fotoğraf düzenlemek","Printing documents":"Belge yazdırmak",
+"It’s a text window where you give instructions.":"Komut verdiğin bir metin penceresidir.",
+"Which command lists what is inside a folder?":"Klasörün içindekileri hangi komut listeler?",
+"Think “list”.":"“list” kelimesini düşün.",
+"Which command shows which folder you are in?":"Hangi klasörde olduğunu hangi komut gösterir?",
+"pwd = print working directory.":"pwd = print working directory (mevcut çalışma dizini).",
+"Is LS the same as ls on Linux?":"Linux’ta LS ile ls aynı mıdır?",
+"No, Linux is case-sensitive":"Hayır, Linux büyük-küçük harfe duyarlıdır","Yes, always":"Evet, her zaman","Only inside folders":"Sadece klasör içinde","Only with sudo":"Sadece sudo ile",
+"Capital letters matter.":"Büyük ve küçük harfler önemlidir.",
+"You are in your home folder. List the files here.":"Ev klasöründesin. Buradaki dosyaları listele.",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"Küçük L (1 rakamı değil), sonra s. “list” anlamına gelir.",
+"Show which folder you are in.":"Hangi klasörde olduğunu göster.",
+"Three letters: print working directory.":"Üç harf: print working directory.",
+"Move into a folder named docs.":"docs adlı klasöre gir.",
+"Use cd, then the folder name. All lowercase.":"cd yaz, sonra klasör adını küçük harflerle yaz.",
+"What does cd .. do?":"cd .. ne işe yarar?",
+"Goes up one folder":"Bir üst klasöre çıkar","Deletes the folder":"Klasörü siler","Lists hidden files":"Gizli dosyaları listeler","Opens a new terminal":"Yeni terminal açar",
+"The two dots mean “the folder above”.":"İki nokta “bir üstteki klasör” demektir.",
+"Go back to your home folder.":"Ev klasörüne geri dön.",
+"Type cd and the ~ symbol (or just cd).":"cd ve ~ simgesini yaz (veya sadece cd)."
+},
+nl:{
+"What is the terminal used for?":"Waarvoor gebruik je de terminal?",
+"Typing commands to control the computer":"Opdrachten typen om de computer te besturen",
+"Watching videos":"Video’s kijken","Editing photos":"Foto’s bewerken","Printing documents":"Documenten afdrukken",
+"It’s a text window where you give instructions.":"Het is een tekstvenster waarin je opdrachten geeft.",
+"Which command lists what is inside a folder?":"Welk commando toont wat er in een map zit?",
+"Think “list”.":"Denk aan “list”.",
+"Which command shows which folder you are in?":"Welk commando toont in welke map je zit?",
+"pwd = print working directory.":"pwd = print working directory (huidige werkmap).",
+"Is LS the same as ls on Linux?":"Is LS hetzelfde als ls op Linux?",
+"No, Linux is case-sensitive":"Nee, Linux is hoofdlettergevoelig","Yes, always":"Ja, altijd","Only inside folders":"Alleen in mappen","Only with sudo":"Alleen met sudo",
+"Capital letters matter.":"Hoofdletters maken uit.",
+"You are in your home folder. List the files here.":"Je zit in je thuismap. Geef hier de bestanden weer.",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"Een kleine L (niet het cijfer 1), dan s. Staat voor “list”.",
+"Show which folder you are in.":"Toon in welke map je zit.",
+"Three letters: print working directory.":"Drie letters: print working directory.",
+"Move into a folder named docs.":"Ga naar de map docs.",
+"Use cd, then the folder name. All lowercase.":"Gebruik cd en dan de mapnaam, alles in kleine letters.",
+"What does cd .. do?":"Wat doet cd ..?",
+"Goes up one folder":"Gaat één map omhoog","Deletes the folder":"Verwijdert de map","Lists hidden files":"Toont verborgen bestanden","Opens a new terminal":"Opent een nieuwe terminal",
+"The two dots mean “the folder above”.":"De twee punten betekenen “de map erboven”.",
+"Go back to your home folder.":"Ga terug naar je thuismap.",
+"Type cd and the ~ symbol (or just cd).":"Typ cd en het ~-teken (of alleen cd)."
+},
+pl:{
+"What is the terminal used for?":"Do czego służy terminal?",
+"Typing commands to control the computer":"Wpisywanie poleceń do sterowania komputerem",
+"Watching videos":"Oglądanie filmów","Editing photos":"Edytowanie zdjęć","Printing documents":"Drukowanie dokumentów",
+"It’s a text window where you give instructions.":"To okno tekstowe, w którym wydajesz polecenia.",
+"Which command lists what is inside a folder?":"Jakie polecenie wypisuje zawartość folderu?",
+"Think “list”.":"Pomyśl o „list”.",
+"Which command shows which folder you are in?":"Jakie polecenie pokazuje bieżący folder?",
+"pwd = print working directory.":"pwd = print working directory (bieżący katalog).",
+"Is LS the same as ls on Linux?":"Czy LS to to samo co ls w Linuxie?",
+"No, Linux is case-sensitive":"Nie, Linux rozróżnia wielkość liter","Yes, always":"Tak, zawsze","Only inside folders":"Tylko w folderach","Only with sudo":"Tylko z sudo",
+"Capital letters matter.":"Wielkość liter ma znaczenie.",
+"You are in your home folder. List the files here.":"Jesteś w katalogu domowym. Wypisz tu pliki.",
+"A lowercase L (not the number 1), then s. It stands for “list”.":"Małe L (nie cyfra 1), potem s. Od słowa „list”.",
+"Show which folder you are in.":"Pokaż, w jakim folderze jesteś.",
+"Three letters: print working directory.":"Trzy litery: print working directory.",
+"Move into a folder named docs.":"Przejdź do folderu docs.",
+"Use cd, then the folder name. All lowercase.":"Wpisz cd, a potem nazwę folderu małymi literami.",
+"What does cd .. do?":"Co robi cd ..?",
+"Goes up one folder":"Przechodzi folder wyżej","Deletes the folder":"Usuwa folder","Lists hidden files":"Wypisuje ukryte pliki","Opens a new terminal":"Otwiera nowy terminal",
+"The two dots mean “the folder above”.":"Dwie kropki oznaczają „folder wyżej”.",
+"Go back to your home folder.":"Wróć do swojego katalogu domowego.",
+"Type cd and the ~ symbol (or just cd).":"Wpisz cd i znak ~ (lub samo cd)."
+}
+};
+
+const PM={
+apt:{t:"apt",ins:"sudo apt install htop",rem:"sudo apt remove htop",srch:"apt search vlc",upg:"sudo apt upgrade",ext:".deb packages"},
+dnf:{t:"dnf",ins:"sudo dnf install htop",rem:"sudo dnf remove htop",srch:"dnf search vlc",upg:"sudo dnf upgrade",ext:".rpm packages"},
+pacman:{t:"pacman",ins:"sudo pacman -S htop",rem:"sudo pacman -Rns htop",srch:"pacman -Ss vlc",upg:"sudo pacman -Syu",ext:".pkg.tar.zst packages",hi:"The flag is a capital S: -S",hr:"The flag is -Rns: capital R, then lowercase n and s.",hu:"The flag is -Syu: capital S, then lowercase y and u.",hs:"The flag is -Ss: a capital S, then a lowercase s."},
+zypper:{t:"zypper",ins:"sudo zypper install htop",rem:"sudo zypper remove htop",srch:"zypper search vlc",upg:"sudo zypper update",ext:".rpm packages"},
+apk:{t:"apk",ins:"apk add htop|doas apk add htop|sudo apk add htop",rem:"apk del htop|doas apk del htop|sudo apk del htop",srch:"apk search vlc",upg:"apk upgrade|doas apk upgrade|sudo apk upgrade",ext:".apk packages"},
+emerge:{t:"emerge",ins:"emerge --ask sys-process/htop|sudo emerge --ask sys-process/htop|doas emerge --ask sys-process/htop",rem:"emerge --ask --unmerge sys-process/htop|sudo emerge --ask --unmerge sys-process/htop",srch:"emerge --search vlc",upg:"emerge --ask --update --deep --newuse @world|sudo emerge --ask --update --deep --newuse @world",ext:"ebuilds, compiled from source"},
+nix:{t:"nix",iq:"Open a temporary shell that has htop available (no install).",ins:"nix-shell -p htop",rq:"Delete unused packages and free disk space.",rem:"nix-collect-garbage|sudo nix-collect-garbage",srch:"nix search nixpkgs vlc",uq:"Rebuild the system and upgrade it to the newest packages.",upg:"sudo nixos-rebuild switch --upgrade",ext:"Nix expressions"},
+xbps:{t:"xbps",ins:"sudo xbps-install -S htop",rem:"sudo xbps-remove htop",srch:"xbps-query -Rs vlc",upg:"sudo xbps-install -Su",ext:".xbps packages"}};
+
+const D={
+ubuntu:{n:"Ubuntu",c:"#E95420",tag:"Friendly and popular",pm:"apt",base:"Debian",mod:"New release every 6 months, LTS every 2 years",desk:"GNOME",svc:"ssh",f:["Which company develops Ubuntu?","Canonical",["Red Hat","SUSE"]]},
+mint:{n:"Linux Mint",c:"#6AAF2E",tag:"Easy and familiar",pm:"apt",base:"Ubuntu",mod:"Fixed releases that follow Ubuntu LTS",desk:"Cinnamon",svc:"ssh",f:["Which desktop was created by the Mint team?","Cinnamon",["Hyprland","Unity"]]},
+debian:{n:"Debian",c:"#D70A53",tag:"Rock-solid and stable",pm:"apt",base:"None, it’s independent",mod:"Stable releases, tested for a long time",desk:"GNOME",svc:"ssh",f:["What is Debian’s unstable branch called?","Sid",["Rawhide","Bookworm"]]},
+fedora:{n:"Fedora",c:"#3C6EB4",tag:"Fresh and modern",pm:"dnf",base:"None, it’s independent",mod:"New release about every 6 months",desk:"GNOME",svc:"sshd",f:["Which company sponsors Fedora?","Red Hat",["Canonical","Valve"]]},
+arch:{n:"Arch Linux",c:"#1793D1",tag:"Build it your way",pm:"pacman",base:"None, it’s independent",mod:"Rolling release",desk:"None, you choose",svc:"sshd",f:["What is the AUR?","A community repository of build scripts",["A boot loader","A desktop"]]},
+garuda:{n:"Garuda Linux",c:"#8E44AD",tag:"Arch, but pretty and fast",pm:"pacman",base:"Arch Linux",mod:"Rolling release",desk:"KDE Plasma",svc:"sshd",f:["Which filesystem does Garuda use so you can roll back?","Btrfs",["FAT32","NTFS"]]},
+omarchy:{n:"Omarchy",c:"#A67C52",tag:"Arch with Hyprland, ready to go",pm:"pacman",base:"Arch Linux",mod:"Rolling release",desk:"Hyprland (tiling)",svc:"sshd",f:["Who created Omarchy?","DHH (David Heinemeier Hansson)",["Linus Torvalds","Mark Shuttleworth"]]},
+manjaro:{n:"Manjaro",c:"#1FB68A",tag:"Arch made easy",pm:"pacman",base:"Arch Linux",mod:"Rolling release with updates held back for testing",desk:"Xfce, KDE or GNOME",svc:"sshd",f:["Which graphical package manager does Manjaro include?","Pamac",["Synaptic","YaST"]]},
+endeavouros:{n:"EndeavourOS",c:"#DD6B3D",tag:"Terminal-friendly Arch",pm:"pacman",base:"Arch Linux",mod:"Rolling release",desk:"You choose (KDE, Xfce, i3…)",svc:"sshd",f:["Which AUR helper comes with EndeavourOS?","yay",["apt-fast","aur-get"]]},
+opensuse:{n:"openSUSE",c:"#2BA84A",tag:"Powerful and polished",pm:"zypper",base:"None, it’s independent",mod:"Leap is fixed, Tumbleweed is rolling",desk:"KDE Plasma or GNOME",svc:"sshd",f:["Which tool configures openSUSE graphically?","YaST",["Calamares","Pamac"]]},
+popos:{n:"Pop!_OS",c:"#48B9C7",tag:"Made for makers and gamers",pm:"apt",base:"Ubuntu",mod:"Fixed releases that follow Ubuntu LTS",desk:"COSMIC",svc:"ssh",f:["Which company makes Pop!_OS?","System76",["Canonical","Valve"]]},
+kali:{n:"Kali Linux",c:"#1B3FA0",tag:"For security testing",pm:"apt",base:"Debian",mod:"Rolling-style updates",desk:"Xfce",svc:"ssh",f:["What is Kali Linux mainly made for?","Security testing",["Video editing","Gaming"]]},
+nixos:{n:"NixOS",c:"#5277C3",tag:"Your whole system in one file",pm:"nix",base:"None, it’s independent",mod:"Two stable releases per year",desk:"You choose",init:"nix",f:["What is special about NixOS?","You declare the whole system in a config file",["It has no terminal","It only runs in a browser"]]},
+alpine:{n:"Alpine Linux",c:"#0D597F",tag:"Tiny and secure",pm:"apk",base:"None, it’s independent",mod:"Fixed releases twice a year",desk:"None (small and minimal)",svc:"sshd",init:"rc",f:["Which C library does Alpine use?","musl",["glibc","bionic"]]},
+gentoo:{n:"Gentoo",c:"#54487A",tag:"Compile it yourself",pm:"emerge",base:"None, it’s independent",mod:"Rolling release",desk:"You choose",svc:"sshd",init:"rc",f:["How does Gentoo get most software?","Compiles it from source",["Downloads .deb files","Flatpaks only"]]},
+zorin:{n:"Zorin OS",c:"#15A6F0",tag:"Easy for Windows switchers",pm:"apt",base:"Ubuntu",mod:"Fixed releases that follow Ubuntu LTS",desk:"GNOME (Windows-like layout)",svc:"ssh",f:["What is Zorin OS designed to feel like?","Windows or macOS",["Android","A terminal only"]]},
+elementary:{n:"elementary OS",c:"#64BAFF",tag:"Clean and Mac-like",pm:"apt",base:"Ubuntu",mod:"Fixed releases that follow Ubuntu LTS",desk:"Pantheon",svc:"ssh",f:["What is elementary OS’s app store called?","AppCenter",["Software Hub","Discover"]]},
+void:{n:"Void Linux",c:"#478061",tag:"Independent, fast, runit-powered",pm:"xbps",base:"None, it’s independent",mod:"Rolling release",desk:"You choose",svc:"sshd",init:"runit",f:["Which init system does Void Linux use?","runit",["systemd","OpenRC"]]},
+cachyos:{n:"CachyOS",c:"#11A683",tag:"Arch tuned for speed",pm:"pacman",base:"Arch Linux",mod:"Rolling release",desk:"KDE Plasma",svc:"sshd",f:["What is CachyOS best known for?","Performance-optimized packages and kernels",["Being the smallest distro","Having no package manager"]]}};
+
+const LN=["Meet the terminal","Look around","Files & folders","Install software","Know your distro","Update & remove","Power user","Read files","Redirect output","Permissions","Users","Find files","Get help","Pipes","Streams","Processes","Jobs","Network basics","Remote & ports","Disk space","Archives","Services","Logs & cron","Your distro toolkit","Final boss"],NL=25,
+UN=[[0,1,2],[3,4],[5,6],[7,8],[9,10],[11,12],[13,14],[15,16],[17,18],[19,20],[21,22],[23,24]],
+UT=["","","","Reading files","Permissions & users","Finding things","Pipes & redirection","Processes","Networking","Disks & storage","Services & logs","Mastery"];
+
+const PX={
+apt:{ua:"sudo adduser bob",cq:"Remove packages nothing needs anymore.",cl:"sudo apt autoremove",li:"apt list --installed"},
+dnf:{ua:"sudo useradd -m bob",cq:"Remove packages nothing needs anymore.",cl:"sudo dnf autoremove",li:"dnf list installed"},
+pacman:{ua:"sudo useradd -m bob",cq:"Clear old downloaded packages from the cache.",cl:"sudo pacman -Sc",li:"pacman -Q"},
+zypper:{ua:"sudo useradd -m bob",cq:"Clear the downloaded package cache.",cl:"sudo zypper clean",li:"zypper search --installed-only"},
+apk:{ua:"adduser bob|doas adduser bob|sudo adduser bob",cq:"Clear the package cache.",cl:"apk cache clean|doas apk cache clean|sudo apk cache clean",li:"apk info"},
+emerge:{ua:"useradd -m bob|sudo useradd -m bob",cq:"Remove unneeded packages that nothing depends on.",cl:"emerge --ask --depclean|sudo emerge --ask --depclean",li:"qlist -I"},
+nix:{ua:"sudo useradd -m bob",cq:"Delete unused packages and free disk space.",cl:"nix-collect-garbage|sudo nix-collect-garbage",li:"nix-env -q"},
+xbps:{ua:"sudo useradd -m bob",cq:"Clear old package files from the cache.",cl:"sudo xbps-remove -O",li:"xbps-query -l"}};
+
+const K={
+ubuntu:["Upgrade to the next Ubuntu release.","sudo do-release-upgrade"],
+mint:["Show the distribution name and version with lsb_release.","lsb_release -a"],
+debian:["Upgrade all packages, allowing packages to be added or removed.","sudo apt full-upgrade"],
+fedora:["Show the state of the firewall with firewall-cmd.","sudo firewall-cmd --state|firewall-cmd --state"],
+arch:["List orphaned packages that nothing needs.","pacman -Qdt"],
+garuda:["Run Garuda’s own update command.","garuda-update|sudo garuda-update"],
+omarchy:["Install htop from the AUR with yay.","yay -S htop"],
+manjaro:["List installed hardware drivers with Manjaro’s mhwd tool.","mhwd -li|sudo mhwd -li"],
+endeavouros:["Install htop from the AUR with yay.","yay -S htop"],
+opensuse:["List your snapshots with snapper.","sudo snapper list"],
+popos:["Turn on the ufw firewall.","sudo ufw enable"],
+kali:["Install the nmap network scanner.","sudo apt install nmap"],
+nixos:["Roll back to the previous generation.","sudo nixos-rebuild switch --rollback"],
+alpine:["Show the Alpine version.","cat /etc/alpine-release"],
+gentoo:["Sync the Portage tree.","emerge --sync|sudo emerge --sync"],
+zorin:["Show the distribution name and version with lsb_release.","lsb_release -a"],
+elementary:["Show the distribution name and version with lsb_release.","lsb_release -a"],
+void:["Remove orphaned packages that nothing needs.","sudo xbps-remove -o"],
+cachyos:["List orphaned packages that nothing needs.","pacman -Qdt"]};
+
+Object.assign(D,{
+rocky:{n:"Rocky Linux",c:"#10B981",tag:"Free, RHEL-compatible servers",pm:"dnf",base:"Red Hat Enterprise Linux",mod:"Long-term releases supported for about 10 years",desk:"GNOME",svc:"sshd",f:["Why was Rocky Linux created?","To replace CentOS as a free RHEL-compatible distro",["To be a gaming distro","To replace Windows"]]},
+almalinux:{n:"AlmaLinux",c:"#00A0DD",tag:"Community-run RHEL alternative",pm:"dnf",base:"Red Hat Enterprise Linux",mod:"Long-term releases supported for about 10 years",desk:"GNOME",svc:"sshd",f:["Which organization runs AlmaLinux?","The AlmaLinux OS Foundation",["Canonical","SUSE"]]},
+nobara:{n:"Nobara",c:"#E35D6A",tag:"Fedora tuned for gaming",pm:"dnf",base:"Fedora",mod:"Follows Fedora releases",desk:"KDE Plasma or GNOME",svc:"sshd",f:["Who creates Nobara?","GloriousEggroll",["Valve","Red Hat"]]},
+linuxlite:{n:"Linux Lite",c:"#E2C044",tag:"Light and easy for Windows users",pm:"apt",base:"Ubuntu",mod:"Fixed releases that follow Ubuntu LTS",desk:"Xfce",svc:"ssh",f:["Who is Linux Lite designed to help?","Windows users moving to Linux",["Kernel developers","Server admins only"]]}});
+Object.assign(K,{rocky:["Show the Rocky Linux release.","cat /etc/rocky-release"],almalinux:["Show the AlmaLinux release.","cat /etc/almalinux-release"],nobara:["Show the state of the firewall with firewall-cmd.","sudo firewall-cmd --state|firewall-cmd --state"],linuxlite:["Show the distribution name and version with lsb_release.","lsb_release -a"]});
+function extra(id,d,p,I){
+  const X=PX[d.pm],k=K[id],sv=d.svc||"sshd",rc=d.init=="rc",r3=(a)=>`${a}|doas ${a}|sudo ${a}`;
+  const ru=d.init=="runit",s1=ru?[
+    ty(`Restart the ${sv} service.`,`sudo sv restart ${sv}`),
+    ty(`Stop the ${sv} service.`,`sudo sv stop ${sv}`),
+    ty(`Stop ${sv} from starting at boot by removing its link in /var/service.`,`sudo rm /var/service/${sv}`),
+    ty(`Show the status of the ${sv} service.`,`sudo sv status ${sv}|sv status ${sv}`)
+  ]:rc?[
+    ty(`Restart the ${sv} service.`,r3(`rc-service ${sv} restart`)),
+    ty(`Stop the ${sv} service.`,r3(`rc-service ${sv} stop`)),
+    ty(`Remove ${sv} from the default runlevel.`,r3(`rc-update del ${sv} default`)),
+    ty("Show the status of all services.",r3("rc-status"))
+  ]:[
+    ty(`Restart the ${sv} service.`,`sudo systemctl restart ${sv}`),
+    ty(`Stop the ${sv} service.`,`sudo systemctl stop ${sv}`),
+    ty(`Stop ${sv} from starting at boot.`,`sudo systemctl disable ${sv}`),
+    ty(`Show the log for the ${sv} service.`,`journalctl -u ${sv}|sudo journalctl -u ${sv}`)
+  ];
+  const s2=ru?ty("List the services runit is watching.","ls /var/service"):rc?ty("Show which services are in each runlevel.",r3("rc-update show")):ty("Show the system journal for the current boot.","journalctl -b|sudo journalctl -b");
+  return [
+    {intro:"You can read files without opening an editor. cat prints a whole file, head shows the top, tail shows the bottom, and less lets you scroll.",qs:[
+      ty("Print the whole file notes.txt.","cat notes.txt"),
+      ty("Show the first 10 lines of log.txt.","head log.txt|head -n 10 log.txt","head shows 10 lines by default."),
+      ty("Show the last 5 lines of log.txt.","tail -n 5 log.txt|tail -5 log.txt","tail works like head, but from the end."),
+      mc("Which command lets you scroll through a long file page by page?","less",["cat","cp","pwd"])
+    ]},
+    {intro:"Output normally appears on screen, but > sends it into a file instead. >> adds to the end of a file without erasing it.",qs:[
+      ty("Count the lines in log.txt.","wc -l log.txt","wc = word count, -l = lines."),
+      ty("Write the word hello into hello.txt using echo and >.","echo hello > hello.txt|echo \"hello\" > hello.txt"),
+      ty("Add the word bye to the end of hello.txt without erasing it.","echo bye >> hello.txt|echo \"bye\" >> hello.txt"),
+      mc("What does > do if the file already exists?","Overwrites it",["Adds to the end","Deletes the folder","Renames it"])
+    ]},
+    {intro:"Every file has an owner and permissions: r (read), w (write) and x (execute). ls -l shows them.",qs:[
+      ty("List the files in long format, with permissions.","ls -l"),
+      mc("A file has -rwxr-xr--. What can its owner do?","Read, write and run it",["Only read it","Nothing","Only run it"]),
+      ty("Remove write permission for the group on data.txt.","chmod g-w data.txt","g = group, - removes, w = write."),
+      ty("Show which user you are logged in as.","whoami")
+    ]},
+    {intro:"Permissions can also be set with numbers: r=4, w=2, x=1. Add them up for each of owner, group and others. Users are managed by the system administrator.",qs:[
+      ty("Give deploy.sh the permissions 755.","chmod 755 deploy.sh"),
+      ty("Change the owner of file.txt to bob.","sudo chown bob file.txt"),
+      ty("Create a user called bob with a home folder.",X.ua),
+      ty("Set a password for bob.","sudo passwd bob"),
+      mc("What does chmod 644 file.txt allow?","Owner reads and writes, others only read",["Everyone can run it","Nobody can read it","Only root can read it"])
+    ]},
+    {intro:"find looks for files by name. grep looks for text inside files. which tells you where a program lives.",qs:[
+      ty("Find a file named report.txt, starting in the current folder.","find . -name report.txt|find . -name \"report.txt\""),
+      ty("Search log.txt for the word error.","grep error log.txt"),
+      ty("Search log.txt for error, ignoring capital letters.","grep -i error log.txt","-i means ignore case."),
+      mc("Which command shows where the program python is located?","which python",["where python","locate -p python","find python"])
+    ]},
+    {intro:"Stuck? Linux has built-in help. man opens the manual of a command, and most commands also accept --help.",qs:[
+      ty("Open the manual page for ls.","man ls"),
+      ty("Show the short help for ls using a flag.","ls --help"),
+      ty("Search every file in the folder logs for the word error.","grep -r error logs|grep -r error logs/","-r means recursive."),
+      mc("Inside a man page, which key quits?","q",["x","Ctrl+S","Delete"])
+    ]},
+    {intro:"A pipe | sends the output of one command into another, so you can chain small tools together.",qs:[
+      ty("List files and send the output into less.","ls | less|ls|less"),
+      ty("Count the files that ls lists, using wc -l.","ls | wc -l|ls|wc -l"),
+      ty("Show only the lines containing error from log.txt, using cat and grep.","cat log.txt | grep error|cat log.txt|grep error"),
+      mc("What does ls > files.txt do?","Saves the listing into files.txt",["Prints it twice","Deletes files.txt","Sorts the listing"])
+    ]},
+    {intro:"sort orders lines, and uniq removes repeated neighbours. Programs also have an error stream (stderr) that you can redirect with 2>.",qs:[
+      ty("Sort the lines of names.txt.","sort names.txt"),
+      ty("Show each unique line of names.txt, using sort and uniq.","sort names.txt | uniq|sort names.txt|uniq"),
+      ty("Run ls missing and save its errors into errors.txt.","ls missing 2> errors.txt","2> redirects errors."),
+      mc("What is stderr?","The stream where programs print errors",["The keyboard","A kind of file","The command history"])
+    ]},
+    {intro:"Every running program is a process with an ID (PID). You can list, watch and stop them.",qs:[
+      ty("List all running processes in detail.","ps aux"),
+      mc("Which command shows live CPU usage in the terminal?","top",["ls","cat","cd"]),
+      ty("Stop the process with ID 1234 politely.","kill 1234"),
+      ty("Force-kill the process with ID 1234.","kill -9 1234")
+    ]},
+    {intro:"You can find processes by name and run commands in the background by adding & at the end.",qs:[
+      ty("Find the process ID of firefox.","pgrep firefox"),
+      ty("Kill every process named firefox.","pkill firefox|killall firefox"),
+      ty("Run sleep 100 in the background.","sleep 100 &"),
+      ty("List the background jobs of this shell.","jobs")
+    ]},
+    {intro:"The network commands tell you who you are on the network and whether you can reach other machines.",qs:[
+      ty("Show your IP addresses.","ip a|ip addr"),
+      ty("Send pings to example.com.","ping example.com"),
+      ty("Download the page https://example.com with curl.","curl https://example.com"),
+      ty("Show the computer’s hostname.","hostname")
+    ]},
+    {intro:"ssh logs you into another computer over the network. Ports are numbered doors that programs listen on.",qs:[
+      ty("Log in to server.com as user bob over ssh.","ssh bob@server.com"),
+      ty("Show the listening ports with ss -tuln.","ss -tuln"),
+      ty("Download https://example.com/a.zip with wget.","wget https://example.com/a.zip"),
+      mc("Which port does SSH use by default?","22",["80","443","21"])
+    ]},
+    {intro:"Disks fill up! These commands show how much space and memory you have left.",qs:[
+      ty("Show free disk space in human-readable form.","df -h"),
+      ty("Show the size of the folder photos in human-readable form.","du -sh photos"),
+      ty("Show memory usage in human-readable form.","free -h"),
+      ty("List your disks and partitions.","lsblk")
+    ]},
+    {intro:"tar bundles files into one archive, and gzip shrinks it. A .tar.gz file is the most common Linux archive.",qs:[
+      ty("Create a compressed archive backup.tar.gz of the folder docs.","tar czf backup.tar.gz docs|tar -czf backup.tar.gz docs"),
+      ty("Extract backup.tar.gz.","tar xzf backup.tar.gz|tar -xzf backup.tar.gz"),
+      ty("Unzip photos.zip.","unzip photos.zip"),
+      ty("Mount the disk /dev/sdb1 onto /mnt.","sudo mount /dev/sdb1 /mnt"),
+      mc("Which folder holds most system configuration files?","/etc",["/bin","/tmp","/usr/etc"])
+    ]},
+    {intro:`Background programs are called services. On ${d.n}, ${ru?"runit":rc?"OpenRC":"systemd"} starts, stops and watches them.`,qs:s1},
+    {intro:"cron runs commands on a schedule, and the system keeps logs of what happened.",qs:[
+      ty("Open your scheduled jobs (cron) for editing.","crontab -e"),
+      ty("Show the kernel messages.","dmesg|sudo dmesg"),
+      mc("Which cron time means every day at 2:30?","30 2 * * *",["2 30 * * *","* * 2 30 *","30 * 2 * *"]),
+      s2
+    ]},
+    {intro:`Now the tools that are special to ${d.n} and its package manager.`,qs:[
+      ty(X.cq,X.cl),
+      ty("List the installed packages.",X.li),
+      ty(k[0],k[1]),
+      ty("Show the kernel version.","uname -r")
+    ]},
+    {intro:`Final boss! Show what you have learned on ${d.n}.`,qs:[
+      ty("Write the first line of a bash script (the shebang).","#!/bin/bash"),
+      mc("What does echo $HOME print?","The path of your home folder",["Your password","The word HOME only","Your username"]),
+      ty(p.uq||"Update all installed packages.",p.upg,p.hu),
+      ty(p.rq||"Remove the package htop.",p.rem,p.hr),
+      mc(d.f[0],d.f[1],d.f[2])
+    ]}
+  ];
+}
+
+const $=document.getElementById("app"),g=id=>document.getElementById(id);
+let S={lang:"en",distro:null,xp:0,streak:0,last:"",core:0,done:{},goal:20,tx:0,td:"",nick:"",mute:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem("lq2")||"{}"))}catch(e){}
+if(!L[S.lang])S.lang="en";
+const save=()=>{try{localStorage.setItem("lq2",JSON.stringify(S))}catch(e){}};
+const t=k=>L[S.lang][k]??L.en[k];
+const dTag=k=>DTAG[S.lang]?.[k]??D[k]?.tag??"";
+const uName=i=>t("u")[i]??ui("unitN")(i+1);
+const lName=i=>LN_TR[S.lang]?.[i]??LN[i]??ui("lessonN")(i+1);
+const trText=s=>QTR[S.lang]?.[s]??s;
+function trQuestion(q){
+  const copy={...q,q:trText(q.q)};
+  if(q.h)copy.h=trText(q.h);
+  if(q.o)copy.o=q.o.map(trText);
+  return copy;
+}
+function trLesson(les){
+  return {...les,intro:trText(les.intro),qs:les.qs.map(trQuestion)};
+}
+function legalFooter(){
+  return `<footer class="legal-foot" aria-label="Copyright and Trademark Notice">
+    <p><b>${ui("copyRight")}</b></p>
+    <p>${ui("tmNote")}</p>
+  </footer>`;
+}
+
+let lastUser="",answeredSet=new Set();
+const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function hl(raw){return raw.split(/(\s+)/).map(w=>!w||/^\s+$/.test(w)?w:/^(\|\||&&|\||>>|>|2>|&)$/.test(w)?`<span class="term-pipe">${esc(w)}</span>`:/^(--?[A-Za-z][\w-]*|\+[rwx]+)$/.test(w)?`<span class="term-flag">${esc(w)}</span>`:/^(\/|~\/|\.\/)/.test(w)?`<span class="term-path">${esc(w)}</span>`:esc(w)).join("")}
+function termWin(rows,tag){const h=esc(S.distro||"linux");return `<div class="term-box" dir="ltr"><div class="term-head"><div class="term-dots" aria-hidden="true"><i class="term-dot r"></i><i class="term-dot y"></i><i class="term-dot g"></i></div><div class="term-title">user@${h}:~</div><span class="term-badge">${esc(tag)}</span></div><div class="term-body">${rows.map(r=>r.c?`<div class="term-line"><span class="term-comment">${esc(r.c)}</span></div>`:`<div class="term-line"><span class="term-ps1">$ </span><span class="term-cmd">${hl(r.cmd)}</span>${r.out?`<span class="term-out">${esc(r.out)}</span>`:""}</div>`).join("")}</div></div>`}
+const T=a=>a.map(x=>{const k=x.indexOf(" => "),i=k<0?x:x.slice(0,k),o=k<0?"":x.slice(k+4);return i.startsWith("# ")?{c:i}:{cmd:i.trim(),out:o.trim()}});
+function cards(i){const id=S.distro||"ubuntu",d=D[id],p=PM[d.pm],px=PX[d.pm],f=s=>s.split("|")[0],I=f(p.ins),R=f(p.rem),U=f(p.upg),Q=f(p.srch),sv=d.svc||"sshd",h="/home/user",
+sc=d.init=="runit"?`sudo sv status ${sv}`:d.init=="rc"?`rc-service ${sv} status`:`systemctl status ${sv}`,
+rs=d.init=="runit"?`sudo sv restart ${sv}`:d.init=="rc"?`rc-service ${sv} restart`:`sudo systemctl restart ${sv}`,
+st=d.init=="rc"||d.init=="runit"?"run: up":"Active: active (running)";
+return [
+[[`echo "Hello Linux" => Hello Linux`],[`whoami => user`,`date +%A => Saturday`]],
+[[`pwd => ${h}`,`ls => docs  notes.txt`],[`cd docs`,`pwd => ${h}/docs`,`cd .. && pwd => ${h}`]],
+[[`touch notes.txt`,`mkdir projects`,`ls => notes.txt  projects`],[`cp notes.txt projects/`,`mv notes.txt old.txt`,`rm old.txt`,`ls projects => notes.txt`]],
+[[`# ${d.n} installs software with ${p.t}`,`${I} => installing htop... done`],[`${Q} => vlc - media player`]],
+[[`cat /etc/os-release | head -n 2 => NAME="${d.n}"\nID=${id}`],[`uname -r => 6.8.0-generic`]],
+[[`${U} => Everything is up to date.`],[`${R} => htop removed.`]],
+[[`chmod +x script.sh`,`ls -l script.sh => -rwxr-xr-x 1 user user 42 script.sh`],[`grep error log.txt => error: disk almost full`]],
+[[`cat notes.txt => buy milk\ncall mom`],[`head -n 1 log.txt => boot ok`,`tail -n 1 log.txt => network up`]],
+[[`echo hello > hello.txt`,`cat hello.txt => hello`],[`echo bye >> hello.txt`,`cat hello.txt => hello\nbye`]],
+[[`ls -l notes.txt => -rw-r--r-- 1 user user 120 notes.txt`],[`chmod 755 run.sh`,`ls -l run.sh => -rwxr-xr-x 1 user user 42 run.sh`]],
+[[`${f(px.ua)}`,`id bob => uid=1001(bob) gid=1001(bob)`],[`sudo passwd bob => New password:`]],
+[[`find . -name report.txt => ./docs/report.txt`],[`grep -i error log.txt => Error: disk almost full`]],
+[[`ls --help | head -n 1 => Usage: ls [OPTION]... [FILE]...`],[`man ls => LS(1) User Commands  (press q to quit)`]],
+[[`ls | wc -l => 3`],[`cat log.txt | grep error => error: disk almost full`]],
+[[`sort names.txt => ann\nbob\ncy`],[`ls missing 2> err.txt`,`cat err.txt => ls: cannot access 'missing'`]],
+[[`ps aux | grep firefox => user 1234  3.1  firefox`],[`kill 1234`,`kill -9 1234`]],
+[[`sleep 100 & => [1] 4242`,`jobs => [1]+  Running  sleep 100 &`],[`pgrep firefox => 1234`,`pkill firefox`]],
+[[`ip a => inet 192.168.1.20/24`],[`ping -c 1 example.com => 1 packets transmitted, 1 received`]],
+[[`ssh bob@server.com => bob@server.com's password:`],[`ss -tuln => tcp LISTEN 0.0.0.0:22`]],
+[[`df -h / => /dev/sda1  50G  21G  27G  44% /`],[`free -h => Mem:  8Gi  3Gi used`]],
+[[`tar czf backup.tar.gz docs`,`ls => backup.tar.gz  docs`],[`tar xzf backup.tar.gz`,`unzip photos.zip => inflating: photo1.jpg`]],
+[[`${sc} => ${st}`],[`${rs}`,`${sc} => ${st}`]],
+[[`crontab -e => (opens your editor)`,`# 30 2 * * * backup.sh  = every day at 2:30`],[`dmesg | tail -n 2 => usb 1-1: new device\neth0: link up`]],
+[[`${f(px.cl)} => cleaned up`],[`${f(px.li)} | head -n 3 => bash\ncoreutils\nhtop`]],
+[[`#!/bin/bash => (first line of every bash script)`,`echo $HOME => ${h}`],[`uname -r => 6.8.0-generic`,`${U}`]]
+][i]||[[`# practice time`],[`${I}`]]}
+const CMD=[["ls -l","lists files in long format: permissions, owner, size and date","-rw-r--r-- 1 user user 120 notes.txt"],["ls --help","prints a short help text for ls","Usage: ls [OPTION]... [FILE]..."],["ls","lists the files and folders in the current folder","docs  notes.txt"],["pwd","prints the folder you are in (print working directory)","/home/user"],["cd","changes folder: cd .. goes up, cd ~ or plain cd goes home",""],["touch","creates an empty file, or updates its timestamp if it exists",""],["mkdir","makes a new folder (make directory)",""],["cp","copies a file: cp <source> <destination>",""],["mv","moves or renames a file: mv <source> <destination>",""],["rm","deletes files permanently; there is no trash can",""],["cat","prints a whole file to the screen","hello"],["head","shows the first lines of a file (10 by default)","boot ok"],["tail","shows the last lines of a file","network up"],["less","shows a long file page by page; press q to quit",""],["wc","counts lines, words or bytes; -l counts lines","3 log.txt"],["echo","prints text; with > it writes into a file, with >> it appends","hello"],["chmod","changes permissions: +x makes a file executable, numbers like 755 set them all",""],["chown","changes who owns a file",""],["whoami","prints your username","user"],["adduser","creates a user account",""],["useradd","creates a user account (-m also creates the home folder)",""],["passwd","sets or changes a password","New password:"],["find","searches for files by name, size or date","./docs/report.txt"],["grep","prints the lines that contain some text (-i ignores capitals, -r searches folders)","error: disk almost full"],["man","opens the manual page of a command; q quits",""],["sort","sorts lines alphabetically","ann\nbob\ncy"],["ps","lists running processes and their PID numbers","user 1234  3.1  firefox"],["top","shows live CPU and memory use",""],["kill","sends a signal to a process by PID; -9 forces it to stop",""],["pgrep","finds process IDs by name","1234"],["pkill","stops processes by name",""],["sleep","waits for some seconds; with & it runs in the background",""],["jobs","lists the background jobs of this shell","[1]+  Running  sleep 100 &"],["ip","shows network addresses","inet 192.168.1.20/24"],["ping","tests whether a host answers","1 packets transmitted, 1 received"],["curl","downloads or sends data over HTTP",""],["wget","downloads a file",""],["hostname","prints the computer’s name","mypc"],["ssh","logs in to another computer securely",""],["ss","lists open network ports","tcp LISTEN 0.0.0.0:22"],["df","shows free disk space (-h = human-readable)","/dev/sda1  50G  21G  27G  44% /"],["du","shows folder size (-s sums, -h human-readable)","1.2G  photos"],["free","shows memory use (-h = human-readable)","Mem:  8Gi  3Gi used"],["lsblk","lists disks and partitions","sda  238G  disk"],["tar","bundles files: c = create, x = extract, z = gzip, f = file name",""],["unzip","extracts a .zip file","inflating: photo1.jpg"],["mount","attaches a disk to a folder",""],["systemctl","controls services on systemd (status, start, stop, enable)","Active: active (running)"],["journalctl","reads the system log","Dec 05 sshd[1]: started"],["rc-service","controls a service with OpenRC",""],["rc-update","chooses which services start at boot (OpenRC)",""],["rc-status","shows the state of OpenRC services",""],["sv","controls a service with runit",""],["ln -s","makes a symbolic link; on runit this enables a service",""],["crontab","edits your scheduled jobs",""],["dmesg","prints kernel messages",""],["uname","prints system information (-r = kernel version)","6.8.0-generic"],["sudo","runs a command with administrator rights",""],["lsb_release","prints the distro name and version",""],["do-release-upgrade","upgrades Ubuntu to the next release",""],["firewall-cmd","controls the firewalld firewall","running"],["ufw","controls the simple ufw firewall",""],["garuda-update","updates Garuda in one step",""],["mhwd","lists or installs hardware drivers on Manjaro",""],["yay","installs packages from the AUR",""],["snapper","manages Btrfs snapshots",""],["nix-shell","opens a temporary shell with a package, without installing it",""],["nix-collect-garbage","deletes unused Nix packages",""],["nixos-rebuild","applies your NixOS configuration",""],["qlist","lists installed Gentoo packages",""],["cat /etc","reads a system file",""],["#!/bin/bash","is the shebang that tells Linux to run the script with bash",""]];
+function pmAct(c,p,px){const s=x=>x.split("|").map(y=>y.replace(/^(sudo|doas)\s+/,""));
+const m=[[p.ins,"installs a package with "+p.t,"installing htop... done"],[p.rem,"removes a package with "+p.t,"htop removed"],[p.srch,"searches the package repositories with "+p.t,"vlc - media player"],[p.upg,"upgrades every installed package with "+p.t,"Everything is up to date"],[px.cl,"cleans up unneeded or cached packages with "+p.t,"cleaned up"],[px.li,"lists the installed packages with "+p.t,"bash\ncoreutils\nhtop"]];
+for(const [l,d,o] of m)if(s(l).includes(c))return [d,o];return null}
+function descCmd(raw,p,px){const c=(raw||"").trim().replace(/^(sudo|doas)\s+/,"");if(!c)return null;const a=pmAct(c,p,px);if(a)return a;
+const hit=CMD.filter(([k])=>c==k||c.startsWith(k+" ")).sort((x,y)=>y[0].length-x[0].length)[0];return hit?[hit[1],hit[2]]:null}
+function explainHTML(q,ok){const d=D[S.distro||"ubuntu"],p=PM[d.pm],px=PX[d.pm],ans=q.t=="mc"?q.o[q.a]:q.a[0].split("|")[0],di=descCmd(ans,p,px),u=lastUser||"",du=ok?null:descCmd(u,p,px),P=[];
+const cm=(c,x)=>`<code>${esc(c)}</code> ${esc(x)}.`;
+if(q.t=="ty"){
+if(ok)P.push(`<b>${esc(ui("whyRight"))}</b> ${cm(ans,di?di[0]:"")}`);
+else{P.push(`<b>${esc(ui("whyWrong"))}</b> ${u.toLowerCase()==ans.toLowerCase()?esc(ui("caseNote")):u.split(" ")[0]==ans.split(" ")[0]?esc(ui("argNote")):du?cm(u,du[0])+" "+esc(ui("otherNote")):esc(ui("otherNote"))}`);P.push(`✓ ${cm(ans,di?di[0]:"")}`)}
+}else{
+if(ok)P.push(`<b>${esc(ui("whyRight"))}</b> ${esc(q.h||"")} ${di?cm(ans,di[0]):""}`);
+else{P.push(`<b>${esc(ui("whyWrong"))}</b> ${du?cm(u,du[0]):`“${esc(u)}”`} ${esc(ui(du?"otherNote":"notThis"))}`);P.push(`✓ <b>${esc(ans)}</b> ${esc(q.h||"")} ${di?cm(ans,di[0]):""}`)}}
+const pa=pmAct(ans.replace(/^(sudo|doas)\s+/,""),p,px);
+return `<div class="explain-box">${P.map(x=>`<p>${x}</p>`).join("")}${di&&di[1]?termWin([{cmd:ans,out:di[1]}],d.n):""}${pa?`<div class="distro-adapt">${esc(ui("distroAdaptLabel"))} ${esc(d.n)} (${esc(p.t)}): <code>${esc(ans)}</code></div>`:""}</div>`}
+function conceptHTML(i){const [a,b]=cards(i),d=D[S.distro||"ubuntu"];return `<div class="concept-card"><span class="concept-badge">💡 ${esc(t("tip"))}</span><h3 class="concept-title">${esc(lName(i))}</h3>${les&&les.intro?`<p class="concept-text">${esc(les.intro)}</p>`:""}${termWin(T(a),d.n)}</div><div class="concept-card"><span class="concept-badge">⌨️ ${esc(ui("termExamples"))}</span>${termWin(T(b),d.n)}</div>`}
+function guide(u){const d=D[S.distro||"ubuntu"],p=PM[d.pm],px=PX[d.pm],f=s=>s.split("|")[0],I=f(p.ins),U=f(p.upg),R=f(p.rem),Q=f(p.srch),sv=d.svc||"sshd",
+sc=d.init=="runit"?`sudo sv status ${sv}`:d.init=="rc"?`rc-service ${sv} status`:`systemctl status ${sv}`,
+init=d.init=="runit"?"runit":d.init=="rc"?"OpenRC":"systemd";
+const MM=["The terminal is a text conversation with your computer. A command looks like: command [options] [target]. Capital letters matter.",
+`${d.n} installs software from trusted repositories with ${p.t} (${p.ext}), so you rarely download installers by hand.`,
+`Once you know the basic commands and ${p.t}, you can check the kernel, manage services and use shortcuts like ~ for your home folder.`,
+"Linux keeps settings and logs as plain text. cat, head, tail and less read them; > and >> save output into files.",
+"Every file has an owner, a group and permissions: read (4), write (2), execute (1). Least privilege keeps systems safe.",
+"find looks for files by name, grep looks for text inside files, and which tells you where a program lives.",
+"Small tools do one job well. A pipe | feeds one command’s output into the next, so you can chain them.",
+"Each running program is a process with an ID (PID). You can list, watch, stop and background them.",
+"Network commands show your addresses, test connections, list open ports and log you in to other machines.",
+"Disk commands show free space, folder sizes and memory, and bundle files into compressed archives.",
+`Services run in the background and logs record what happened. ${d.n} manages services with ${init}.`,
+`Scripts, variables and ${d.n}’s own tools turn a beginner into a confident everyday Linux user.`];
+const CH=[[["pwd","Print the current folder"],["ls -la","List all files, including hidden ones"],["cd docs","Enter a folder (cd .. goes up)"]],
+[[I,`Install a package with ${p.t}`],[Q,"Search for a package"],["cat /etc/os-release","Show distro information"]],
+[[U,"Upgrade packages"],[R,"Remove a package"],["uname -r","Show the kernel version"]],
+[["cat notes.txt","Print a whole file"],["head -n 10 log.txt","First 10 lines"],["echo hi >> file.txt","Append to a file (> overwrites)"]],
+[["ls -l","Show permissions and owners"],["chmod 755 run.sh","Set rwxr-xr-x"],["whoami","Show your username"]],
+[["find . -name \"*.conf\"","Find files by name"],["grep -i error app.log","Search text, ignore case"],["which python3","Locate a program"]],
+[["ps aux | grep ssh","Pipe processes into grep"],["sort names.txt | uniq","Sort, then remove repeats"],["ls missing 2> err.txt","Save errors to a file"]],
+[["ps aux","List processes and PIDs"],["kill -9 1234","Force-stop PID 1234"],["sleep 30 &","Run in the background"]],
+[["ip a","Show IP addresses"],["ping -c 2 example.com","Test connectivity"],["ssh bob@host","Log in remotely"]],
+[["df -h","Free disk space"],["du -sh folder","Folder size"],["tar czf a.tar.gz dir","Create an archive"]],
+[[sc,"Check a service"],["crontab -e","Edit scheduled jobs"],["dmesg","Kernel messages"]],
+[["#!/bin/bash","Script first line"],["echo $HOME","Print your home folder"],[f(px.cl),`Clean up with ${p.t}`]]];
+const L2=UN[u];
+return `<div class="sheet-top"><div><small class="sub">${esc(t("unit"))} ${u+1}</small><h2 style="margin:0">${esc(uName(u))}</h2></div><button class="cb" data-close aria-label="${esc(ui("closeBtn"))}">✕</button></div><div class="sheet-sec"><h3>${esc(ui("mentalModel"))}</h3><div class="mental-box">${esc(MM[u])}</div></div><div class="sheet-sec"><h3>${esc(ui("keyCommands"))}</h3><div class="cheat-list">${CH[u].map(([c,x])=>`<div class="cheat-item"><code>${esc(c)}</code><span>${esc(x)}</span></div>`).join("")}</div></div><div class="sheet-sec"><h3>${esc(ui("termExamples"))}</h3>${termWin(T(cards(L2[0])[0]),d.n)}${termWin(T(cards(L2[L2.length-1])[1]),d.n)}</div>`}
+function closeSheet(){const w=document.getElementById("sheetHost");if(w)w.remove()}
+function sheet(html){closeSheet();const w=document.createElement("div");w.id="sheetHost";w.innerHTML=`<div class="sheet-backdrop"><div class="sheet-card" role="dialog" aria-modal="true">${html}</div></div>`;document.body.appendChild(w);w.onclick=e=>{if(e.target.classList.contains("sheet-backdrop")||e.target.closest("[data-close]"))closeSheet()}}
+document.addEventListener("keydown",e=>{if(e.key=="Escape")closeSheet()});
+let bu=null,DB=null,UID=null,deferredPrompt=null;
+const dir=()=>{
+  if(bu){bu();bu=null}
+  document.documentElement.lang=S.lang;
+  document.documentElement.dir=S.lang=="ar"?"rtl":"ltr";
+};
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+const mc=(q,r,w,h)=>{const o=shuf([r,...w]);return{t:"mc",q,o,a:o.indexOf(r),h}};
+const ty=(q,a,h)=>({t:"ty",q,a:a.split("|"),h});
+const prog=()=>S.core<3?S.core:3+(S.done[S.distro]||0);
+
+function toast(msg){
+  const old=document.querySelector(".toast");
+  if(old)old.remove();
+  const el=document.createElement("div");
+  el.className="toast";
+  el.textContent=msg;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),2600);
+}
+
+function setupAppShell(){
+  try{
+    const iconSvg=`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='44' fill='%2358cc02'/><text x='96' y='124' text-anchor='middle' font-size='96'>🐧</text></svg>`;
+    const manifest={
+      name:"Linuxulingo",
+      short_name:"Linuxulingo",
+      start_url:".",
+      display:"standalone",
+      background_color:"#ffffff",
+      theme_color:"#58cc02",
+      icons:[{src:`data:image/svg+xml,${iconSvg}`,sizes:"192x192",type:"image/svg+xml"}]
+    };
+    const blob=new Blob([JSON.stringify(manifest)],{type:"application/json"});
+    const mUrl=URL.createObjectURL(blob);
+    let link=document.querySelector('link[rel="manifest"]');
+    if(!link){link=document.createElement("link");link.rel="manifest";document.head.appendChild(link)}
+    link.href=mUrl;
+  }catch(e){}
+
+  window.addEventListener("beforeinstallprompt",(e)=>{
+    e.preventDefault();
+    deferredPrompt=e;
+    if(view==="path")renderPath();
+  });
+
+  window.addEventListener("appinstalled",()=>{
+    deferredPrompt=null;
+    toast(ui("installed"));
+  });
+
+  if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    const swCode=`self.addEventListener('install',e=>{self.skipWaiting();});self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim());});`;
+    const swBlob=new Blob([swCode],{type:"application/javascript"});
+    const swUrl=URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swUrl).catch(()=>{});
+  }
+}
+
+function isStandaloneApp(){
+  return window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function triggerInstall(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(()=>{deferredPrompt=null;renderPath()}).catch(()=>{});
+    return;
+  }
+  const isiOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  toast(isiOS?ui("iosInstall"):ui("otherInstall"));
+}
+
+function normCmd(s){
+  return s.trim().replace(/\s+/g," ");
+}
+
+function badge(id,cls=""){
+  const d=D[id]||D.ubuntu;
+  const ch=(d.n||"L").charAt(0).toUpperCase();
+  return `<span class="lg ${cls}" style="background:${d.c}" aria-hidden="true">${ch}</span>`;
+}
+
+let audioCtx=null;
+function beep(type){
+  if(S.mute)return;
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    const now=audioCtx.currentTime;
+    const osc=audioCtx.createOscillator();
+    const gain=audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if(type==="ok"){
+      osc.type="triangle";
+      osc.frequency.setValueAtTime(523.25,now);
+      osc.frequency.setValueAtTime(659.25,now+.08);
+      osc.frequency.setValueAtTime(783.99,now+.16);
+      gain.gain.setValueAtTime(.14,now);
+      gain.gain.exponentialRampToValueAtTime(.001,now+.32);
+      osc.start(now);osc.stop(now+.32);
+    }else if(type==="no"){
+      osc.type="sawtooth";
+      osc.frequency.setValueAtTime(220,now);
+      osc.frequency.linearRampToValueAtTime(155,now+.22);
+      gain.gain.setValueAtTime(.11,now);
+      gain.gain.exponentialRampToValueAtTime(.001,now+.25);
+      osc.start(now);osc.stop(now+.25);
+    }else if(type==="win"){
+      [523.25,659.25,783.99,1046.5].forEach((freq,idx)=>{
+        const o=audioCtx.createOscillator();
+        const gNode=audioCtx.createGain();
+        o.connect(gNode);gNode.connect(audioCtx.destination);
+        o.type="triangle";
+        o.frequency.setValueAtTime(freq,now+idx*.09);
+        gNode.gain.setValueAtTime(.13,now+idx*.09);
+        gNode.gain.exponentialRampToValueAtTime(.001,now+idx*.09+.28);
+        o.start(now+idx*.09);o.stop(now+idx*.09+.28);
+      });
+    }else{
+      osc.type="sine";
+      osc.frequency.setValueAtTime(440,now);
+      gain.gain.setValueAtTime(.07,now);
+      gain.gain.exponentialRampToValueAtTime(.001,now+.08);
+      osc.start(now);osc.stop(now+.08);
+    }
+  }catch(e){}
+}
+
+function confetti(){
+  if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;
+  const emojis=["🎉","🐧","⭐","✨","💚","🚀"];
+  for(let i=0;i<24;i++){
+    const el=document.createElement("div");
+    el.className="cf";
+    el.textContent=emojis[i%emojis.length];
+    el.style.left=Math.random()*100+"vw";
+    el.style.fontSize=(1.1+Math.random()*.9)+"rem";
+    el.style.animationDuration=(1.8+Math.random()*1.4)+"s";
+    el.style.animationDelay=(Math.random()*.45)+"s";
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),3500);
+  }
+}
+
+function levels(id){
+  const d=D[id],p=PM[d.pm],c=p.ins.split("|")[0],
+  o=(f,v)=>shuf([...new Set(Object.values(D).map(x=>f=="tool"?PM[x.pm].t:f=="ext"?PM[x.pm].ext:x[f]))].filter(x=>x!=v)).slice(0,3),
+  I=p.iq||"Install the package htop.",sv=d.svc,
+  init=d.init=="nix"?[
+    mc("Where do you configure NixOS?","/etc/nixos/configuration.nix",["/etc/fstab","~/.bashrc","/boot/grub.cfg"]),
+    ty("Apply your configuration changes.","sudo nixos-rebuild switch")
+  ]:d.init=="runit"?[
+    ty(`Check the status of the ${sv} service (this distro uses runit).`,`sudo sv status ${sv}|sv status ${sv}`),
+    ty(`Enable ${sv} by linking /etc/sv/${sv} into /var/service.`,`sudo ln -s /etc/sv/${sv} /var/service/|sudo ln -s /etc/sv/${sv} /var/service`)
+  ]:d.init=="rc"?[
+    ty(`Start the ${sv} service (this distro uses OpenRC).`,`rc-service ${sv} start|doas rc-service ${sv} start|sudo rc-service ${sv} start`),
+    ty(`Make ${sv} start at boot.`,`rc-update add ${sv} default|rc-update add ${sv}|doas rc-update add ${sv} default|sudo rc-update add ${sv} default`)
+  ]:[
+    ty(`Show the status of the ${sv} service.`,`systemctl status ${sv}|sudo systemctl status ${sv}`),
+    ty(`Make ${sv} start automatically at boot.`,`sudo systemctl enable ${sv}`)
+  ];
+  return [
+    {intro:"The terminal lets you control your computer by typing commands. You type a command, press Enter, and Linux does it. No mouse needed!",qs:[
+      mc("What is the terminal used for?","Typing commands to control the computer",["Watching videos","Editing photos","Printing documents"],"It’s a text window where you give instructions."),
+      mc("Which command lists what is inside a folder?","ls",["go","show","open"],"Think “list”."),
+      mc("Which command shows which folder you are in?","pwd",["where","home","dir?"],"pwd = print working directory."),
+      mc("Is LS the same as ls on Linux?","No, Linux is case-sensitive",["Yes, always","Only inside folders","Only with sudo"],"Capital letters matter.")
+    ]},
+    {intro:"You always start in your home folder. pwd shows where you are, ls lists what is inside, and cd moves you into another folder.",qs:[
+      ty("You are in your home folder. List the files here.","ls","A lowercase L (not the number 1), then s. It stands for “list”."),
+      ty("Show which folder you are in.","pwd","Three letters: print working directory."),
+      ty("Move into a folder named docs.","cd docs","Use cd, then the folder name. All lowercase."),
+      mc("What does cd .. do?","Goes up one folder",["Deletes the folder","Lists hidden files","Opens a new terminal"],"The two dots mean “the folder above”."),
+      ty("Go back to your home folder.","cd ~|cd","Type cd and the ~ symbol (or just cd).")
+    ]},
+    {intro:"Files and folders are managed with short commands: touch makes an empty file, mkdir makes a folder, cp copies, mv moves or renames, and rm removes.",qs:[
+      ty("Create an empty file named notes.txt.","touch notes.txt","touch creates a new file if it does not exist."),
+      ty("Create a new folder named projects.","mkdir projects","mkdir = make directory."),
+      ty("Copy notes.txt into the folder projects.","cp notes.txt projects|cp notes.txt projects/","cp = copy: cp <source> <destination>."),
+      ty("Move notes.txt into the folder projects.","mv notes.txt projects|mv notes.txt projects/","mv = move: mv <source> <destination>."),
+      ty("Delete the file old.txt.","rm old.txt","rm = remove.")
+    ]},
+    {intro:`On ${d.n}, software is managed with ${p.t}.`,qs:[
+      ty(I,p.ins,p.hi),
+      mc(`Which tool manages packages on ${d.n}?`,p.t,o("tool",p.t)),
+      ty("Search for a package named vlc.",p.srch,p.hs),
+      mc("What does a package manager do?",`Installs, updates and removes software using ${p.t}`,["Cleans the monitor","Formats the BIOS","Creates Wi-Fi passwords"])
+    ]},
+    {intro:`${d.n} has its own personality: where it comes from, how updates arrive, and which desktop it uses.`,qs:[
+      mc(`What is ${d.n} based on?`,d.base,o("base",d.base)),
+      mc(`What is ${d.n}’s release model?`,d.mod,o("mod",d.mod)),
+      mc(`What is ${d.n}’s default desktop?`,d.desk,o("desk",d.desk)),
+      mc(`What format are ${d.n}’s packages?`,p.ext,o("ext",p.ext))
+    ]},
+    {intro:"Keeping packages updated brings bug fixes and security patches. You can also remove software you no longer need.",qs:[
+      ty(p.uq||"Update all installed packages.",p.upg,p.hu),
+      ty(p.rq||"Remove the package htop.",p.rem,p.hr),
+      mc(`Which command installs ${c.split(" ").pop()}?`,c,["ls","pwd","mkdir"]),
+      mc("Why should you update packages regularly?","Security fixes and bug improvements",["To delete your files","To turn off the screen","To rename the computer"])
+    ]},
+    {intro:"Once you know basic commands and package management, everyday administration becomes much faster.",qs:[
+      init[0],
+      init[1],
+      ty("Show the kernel version.","uname -r","uname -r prints the running kernel release."),
+      mc("Which symbol represents your home folder in paths?","~",["/","#","!"])
+    ]},
+    ...extra(id,d,p,I)
+  ];
+}
+
+let view="path",tab="learn",les=null,qIdx=0,sel=null,ans=null,hearts=5,right=0,wrong=0,queue=[],placeMode=false,placeAns=0,qDir="fwd";
+let lbRows=[],lbMsg="";
+
+function todayStr(){
+  const n=new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`;
+}
+
+function touchToday(){
+  const td=todayStr();
+  if(S.td!==td){S.td=td;S.tx=0}
+}
+
+function awardXP(n){
+  touchToday();
+  const td=todayStr();
+  const prevGoal=S.tx>=S.goal;
+  if(S.last!==td){
+    const y=new Date(Date.now()-86400000);
+    const ys=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,"0")}-${String(y.getDate()).padStart(2,"0")}`;
+    S.streak=(S.last===ys)?S.streak+1:1;
+    S.last=td;
+  }
+  S.xp+=n;
+  S.tx+=n;
+  save();
+  if(!prevGoal && S.tx>=S.goal){
+    confetti();
+    beep("win");
+    toast(t("goalDone"));
+  }
+  syncLB();
+}
+
+function toggleTheme(){
+  const cur=document.documentElement.getAttribute("data-theme");
+  const next=cur==="dark"?"light":"dark";
+  document.documentElement.setAttribute("data-theme",next);
+  toast(next==="dark"?ui("darkOn"):ui("lightOn"));
+}
+
+function topBar(showBack=false,backFn=null,extraHeartCls=""){
+  touchToday();
+  const d=D[S.distro]||D.ubuntu;
+  return `<header class="top">
+    <div style="display:flex;align-items:center;gap:8px">
+      ${showBack?`<button class="x" id="backBtn" aria-label="${ui("backTip")}">←</button>`:`<button class="cb" id="pickBtn" title="${t("course")}">${badge(S.distro||"ubuntu")}<span>${d.n}</span></button>`}
+    </div>
+    <div class="st">
+      <span title="${ui("streak")}">🔥 ${S.streak}</span>
+      <span title="${ui("xpTip")}">⚡ ${S.xp}</span>
+      <span class="${extraHeartCls}" title="${ui("heartsTip")}">❤️ ${hearts}</span>
+      <button class="cb" id="muteBtn" aria-label="${ui("soundTip")}" style="padding:2px 6px">${S.mute?"🔇":"🔊"}</button>
+      <button class="cb" id="themeBtn" aria-label="${ui("themeTip")}" style="padding:2px 6px">🌓</button>
+    </div>
+  </header>`;
+}
+
+function bottomNav(active){
+  return `<nav class="nav" aria-label="${t("learn")}">
+    <button class="${active==="learn"?"on":""}" id="navLearn" aria-label="${t("learn")}">🗺️<small>${t("learn")}</small></button>
+    <button class="${active==="course"?"on":""}" id="navCourse" aria-label="${t("course")}">🐧<small>${t("course")}</small></button>
+    <button class="${active==="board"?"on":""}" id="navBoard" aria-label="${t("board")}">🏆<small>${t("board")}</small></button>
+  </nav>`;
+}
+
+function langSelector(){
+  return `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px auto;max-width:520px">
+    ${Object.entries(L).map(([k,v])=>`<button type="button" data-lang="${k}" style="border:2px solid ${S.lang===k?"var(--blue)":"var(--line)"};background:${S.lang===k?"color-mix(in srgb,var(--blue) 14%,var(--bg))":"var(--bg)"};border-radius:10px;padding:4px 10px;font-size:.82rem;font-weight:800">${v.n}</button>`).join("")}
+  </div>`;
+}
+
+function renderWelcome(){
+  view="welcome";
+  dir();
+  $.innerHTML=`<div class="wl">
+    <div class="mascot" aria-hidden="true">🐧</div>
+    <h1>Linuxulingo</h1>
+    <p class="sub" style="font-size:1.1rem;margin:6px 0 18px">${t("tag")}</p>
+    ${langSelector()}
+    <div style="margin-top:24px">
+      <button class="cta" id="goBtn">${t("go")}</button>
+      <button class="cta sec" id="haveDistroBtn">${t("course")}</button>
+    </div>
+  </div>${legalFooter()}`;
+  $.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{
+    S.lang=b.dataset.lang;save();beep("tap");renderWelcome();
+  });
+  g("goBtn").onclick=()=>{beep("tap");renderPick()};
+  g("haveDistroBtn").onclick=()=>{beep("tap");renderPick()};
+}
+
+function renderPick(){
+  view="pick";
+  dir();
+  const keys=Object.keys(D);
+  $.innerHTML=`<header class="top">
+    <button class="x" id="backPick" aria-label="${ui("backTip")}">←</button>
+    <div style="font-weight:800">${t("pick")}</div>
+    <div style="width:32px"></div>
+  </header>
+  ${langSelector()}
+  <div class="cc">
+    ${keys.map((k,i)=>`<button type="button" class="${S.distro===k?"on":""}" data-d="${k}" style="animation-delay:${Math.min(i*25,300)}ms">
+      ${badge(k)}
+      <span>${D[k].n}</span>
+      <small>${dTag(k)}</small>
+    </button>`).join("")}
+  </div>${legalFooter()}`;
+  $.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{
+    S.lang=b.dataset.lang;save();beep("tap");renderPick();
+  });
+  $.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{
+    S.distro=b.dataset.d;
+    save();
+    beep("ok");
+    tab="learn";
+    renderPath();
+  });
+  g("backPick").onclick=()=>{beep("tap");S.distro?renderPath():renderWelcome()};
+}
+
+function renderPath(){
+  if(!S.distro){renderPick();return}
+  view="path";tab="learn";
+  dir();
+  touchToday();
+  const cur=prog();
+  const goalPct=Math.min(100,Math.round((S.tx/Math.max(1,S.goal))*100));
+  const showInstall=!isStandaloneApp();
+  let html=topBar(false);
+
+  if(showInstall){
+    html+=`<div class="install-card">
+      <div>
+        <b>${ui("appCard")}</b>
+        <small>${deferredPrompt?ui("appSubReady"):ui("appSubManual")}</small>
+      </div>
+      <button class="pill-btn" id="installBtn">${t("start")}</button>
+    </div>`;
+  }
+
+  html+=`<button class="goal" id="goalBtn" type="button">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span>🎯 ${t("goal")}: ${S.tx} / ${S.goal} ${t("xp")}</span>
+      <span style="color:var(--ok)">${goalPct}%</span>
+    </div>
+    <div class="pb" style="height:10px"><i style="width:${goalPct}%"></i></div>
+  </button>`;
+
+  if(cur<6){
+    html+=`<div style="margin:14px 16px 0;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:var(--bg);animation:slideUp .3s ease-out both">
+      <div style="font-weight:800;font-size:1.05rem">⚡ ${t("place")}</div>
+      <div class="sub" style="font-size:.88rem;margin:4px 0 10px">${t("placeSub")}</div>
+      <button class="cta sec" id="placeBtn" style="margin-top:0;padding:10px">${t("start")}</button>
+    </div>`;
+  }
+
+  UN.forEach((list,uIdx)=>{
+    html+=`<div class="unit" style="animation-delay:${Math.min(uIdx*45,280)}ms">
+      <div>
+        <small>${t("unit")} ${uIdx+1}</small>
+        <b>${uName(uIdx)}</b>
+      </div>
+      <button type="button" class="gb-btn" data-gb="${uIdx}">📖 ${esc(ui("guidebookBtn"))}</button>
+    </div>
+    <div class="p">`;
+
+    list.forEach((lIdx,nIdx)=>{
+      const isDone=lIdx<cur;
+      const isCurr=lIdx===cur;
+      const isLock=lIdx>cur;
+      const cls=isDone?"done":isLock?"lock":isCurr?"active-ring":"";
+      const icon=isDone?"✓":isLock?"🔒":lIdx===NL-1?"👑":"★";
+      html+=`<div class="nw" style="animation-delay:${Math.min((uIdx*3+nIdx)*30,320)}ms">
+        <button class="nd ${cls}" data-l="${lIdx}" ${isLock?"disabled":""} aria-label="${lName(lIdx)}">
+          ${isCurr?`<span class="start">${t("start")}</span>`:""}
+          ${icon}
+        </button>
+        <small>${lIdx+1}. ${lName(lIdx)}</small>
+      </div>`;
+    });
+
+    html+=`</div>`;
+  });
+
+  html+=legalFooter()+bottomNav("learn");
+  $.innerHTML=html;
+
+  if(g("installBtn"))g("installBtn").onclick=triggerInstall;
+  g("pickBtn").onclick=()=>{beep("tap");renderPick()};
+  g("muteBtn").onclick=()=>{S.mute=!S.mute;save();if(!S.mute)beep("tap");renderPath()};
+  g("themeBtn").onclick=()=>{beep("tap");toggleTheme()};
+  g("goalBtn").onclick=()=>{
+    const opts=[20,50,100,150];
+    S.goal=opts[(opts.indexOf(S.goal)+1)%opts.length];
+    save();beep("tap");toast(`${t("goal")}: ${S.goal} XP`);renderPath();
+  };
+  if(g("placeBtn"))g("placeBtn").onclick=()=>{beep("tap");startPlacement()};
+  $.querySelectorAll("[data-gb]").forEach(b=>b.onclick=()=>{beep("tap");sheet(guide(Number(b.dataset.gb)))});
+  $.querySelectorAll("[data-l]").forEach(btn=>{
+    btn.onclick=()=>{
+      const idx=Number(btn.dataset.l);
+      if(idx<=prog()){beep("tap");startLesson(idx)}
+    };
+  });
+  bindNav();
+}
+
+function renderCourses(){
+  view="course";tab="course";
+  dir();
+  const keys=Object.keys(D);
+  $.innerHTML=topBar(false)+`<div style="padding:16px 16px 0">
+    <h2 style="margin:0 0 4px">${t("course")}</h2>
+    <p class="sub" style="margin:0">${t("pick")}</p>
+  </div>
+  ${langSelector()}
+  <div class="cc">
+    ${keys.map((k,i)=>`<button type="button" class="${S.distro===k?"on":""}" data-d="${k}" style="animation-delay:${Math.min(i*25,300)}ms">
+      ${badge(k)}
+      <span>${D[k].n}</span>
+      <small>${dTag(k)}</small>
+    </button>`).join("")}
+  </div>`+legalFooter()+bottomNav("course");
+
+  $.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{
+    S.lang=b.dataset.lang;save();beep("tap");renderCourses();
+  });
+  $.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{
+    S.distro=b.dataset.d;save();beep("ok");renderPath();
+  });
+  g("pickBtn").onclick=()=>{beep("tap");renderPick()};
+  g("muteBtn").onclick=()=>{S.mute=!S.mute;save();if(!S.mute)beep("tap");renderCourses()};
+  g("themeBtn").onclick=()=>{beep("tap");toggleTheme()};
+  bindNav();
+}
+
+function initFirebaseLB(){
+  try{
+    if(window.firebase && window.firebase.apps && window.firebase.apps.length){
+      DB=window.firebase.firestore();
+      UID=window.firebase.auth()?.currentUser?.uid||null;
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+function syncLB(){
+  if(!initFirebaseLB() || !DB || !UID)return;
+  if(!S.nick)return;
+  DB.collection("linuxulingo_lb").doc(UID).set({
+    nick:S.nick,
+    xp:S.xp,
+    distro:S.distro||"ubuntu",
+    updated:Date.now()
+  },{merge:true}).catch(()=>{});
+}
+
+function loadLB(){
+  lbMsg="";
+  if(!initFirebaseLB() || !DB){
+    const local=[];
+    if(S.nick)local.push({nick:S.nick,xp:S.xp,distro:S.distro||"ubuntu",isYou:true});
+    local.push({nick:"tux_builder",xp:Math.max(120,S.xp+40),distro:"arch"});
+    local.push({nick:"debian_dan",xp:95,distro:"debian"});
+    local.push({nick:"mint_maya",xp:60,distro:"mint"});
+    lbRows=local.sort((a,b)=>b.xp-a.xp);
+    lbMsg=t("lbOff");
+    return;
+  }
+  DB.collection("linuxulingo_lb").orderBy("xp","desc").limit(20).get().then(snap=>{
+    lbRows=snap.docs.map(doc=>({id:doc.id,...doc.data()}));
+    if(view==="board")renderBoard();
+  }).catch(()=>{
+    lbRows=[];
+    lbMsg=t("lbEmpty");
+    if(view==="board")renderBoard();
+  });
+}
+
+function renderBoard(){
+  view="board";tab="board";
+  dir();
+  loadLB();
+  $.innerHTML=topBar(false)+`<div style="padding:16px">
+    <h2 style="margin:0 0 6px">🏆 ${t("board")}</h2>
+    <p class="sub" style="margin:0 0 12px;font-size:.88rem">${t("public")}</p>
+    <div class="row">
+      <input class="tin" id="nickIn" maxlength="20" placeholder="${t("nick")}" value="${S.nick.replace(/"/g,"&quot;")}">
+      <button class="cta" id="joinLbBtn" style="width:auto;padding:0 20px">${t("join")}</button>
+    </div>
+    ${lbMsg?`<p class="sub" style="font-size:.85rem">${lbMsg}</p>`:""}
+    <ul class="bl">
+      ${lbRows.length?lbRows.map((r,idx)=>{
+        const isMe=(UID && r.id===UID) || r.isYou || (!UID && S.nick && r.nick===S.nick);
+        return `<li style="display:flex;justify-content:space-between;align-items:center;animation-delay:${Math.min(idx*35,280)}ms;${isMe?"border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--bg))":""}">
+          <span style="display:flex;align-items:center;gap:10px">
+            <span>#${idx+1}</span>
+            ${badge(r.distro||"ubuntu")}
+            <span>${r.nick||"Linuxer"}${isMe?` (${t("you")})`:""}</span>
+          </span>
+          <span style="color:var(--gold)">⚡ ${r.xp||0} XP</span>
+        </li>`;
+      }).join(""):`<li class="sub">${t("lbEmpty")}</li>`}
+    </ul>
+  </div>`+legalFooter()+bottomNav("board");
+
+  g("joinLbBtn").onclick=()=>{
+    const v=(g("nickIn").value||"").trim().slice(0,20);
+    if(!v)return;
+    S.nick=v;
+    save();
+    beep("ok");
+    syncLB();
+    renderBoard();
+  };
+  g("pickBtn").onclick=()=>{beep("tap");renderPick()};
+  g("muteBtn").onclick=()=>{S.mute=!S.mute;save();if(!S.mute)beep("tap");renderBoard()};
+  g("themeBtn").onclick=()=>{beep("tap");toggleTheme()};
+  bindNav();
+}
+
+function bindNav(){
+  if(g("navLearn"))g("navLearn").onclick=()=>{beep("tap");renderPath()};
+  if(g("navCourse"))g("navCourse").onclick=()=>{beep("tap");renderCourses()};
+  if(g("navBoard"))g("navBoard").onclick=()=>{beep("tap");renderBoard()};
+}
+
+function startLesson(idx){
+  placeMode=false;
+  const rawList=levels(S.distro||"ubuntu");
+  const base=rawList[idx]||rawList[0];
+  les={...trLesson(base),idx,showIntro:Boolean(base.intro)};answeredSet=new Set();
+  queue=[...les.qs];
+  qIdx=0;sel=null;ans=null;hearts=5;right=0;wrong=0;qDir="fwd";
+  beep("tap");
+  renderQuestion();
+}
+
+function startPlacement(){
+  placeMode=true;
+  const allQs=levels(S.distro||"ubuntu").flatMap(u=>u.qs).map(trQuestion);
+  queue=shuf(allQs).slice(0,8);
+  les={idx:0,title:t("place"),intro:null,showIntro:false};answeredSet=new Set();
+  qIdx=0;sel=null;ans=null;hearts=5;right=0;wrong=0;placeAns=0;qDir="fwd";
+  beep("tap");
+  renderQuestion();
+}
+
+function checkAnswer(){
+  if(ans!==null)return;
+  const q=queue[qIdx];
+  if(!q)return;
+  if(q.t==="mc"){
+    if(sel===null)return;
+    ans=(sel===q.a);lastUser=q.o[sel];
+  }else{
+    const inp=g("cmdIn");
+    const val=normCmd(inp?inp.value:"");
+    if(!val)return;lastUser=val;
+    const okList=q.a.map(normCmd);
+    ans=okList.includes(val);
+  }
+  const again=answeredSet.has(qIdx);answeredSet.add(qIdx);
+  if(ans){
+    if(!again){right++;if(placeMode)placeAns++}
+    beep("ok");
+  }else{
+    if(!again){wrong++;hearts=Math.max(0,hearts-1);if(!placeMode)queue.push({...q})}
+    beep("no");
+  }
+  renderQuestion(true);
+}
+
+function prevQuestion(){if(qIdx<=0)return;qIdx--;sel=null;ans=null;qDir="rev";beep("tap");renderQuestion()}
+function nextQuestion(){
+  if(hearts<=0 && !placeMode){
+    renderOutOfHearts();
+    return;
+  }
+  qIdx++;
+  sel=null;ans=null;qDir="fwd";
+  if(qIdx>=queue.length){
+    if(placeMode)renderPlaceResult();
+    else renderComplete();
+    return;
+  }
+  beep("tap");
+  renderQuestion();
+}
+
+function renderQuestion(justAnswered=false){
+  view="lesson";
+  dir();
+  if(les.showIntro){
+    $.innerHTML=`${topBar(true,()=>renderPath())}
+    <div class="lbody"><h2 class="qt">${esc(lName(les.idx))}</h2>${conceptHTML(les.idx)}</div>
+    <div class="foot"><div><button class="cta" id="gotTipBtn">${t("got")}</button></div></div>`;
+    g("backBtn").onclick=()=>{beep("tap");renderPath()};
+    g("muteBtn").onclick=()=>{S.mute=!S.mute;save();if(!S.mute)beep("tap");renderQuestion()};
+    g("themeBtn").onclick=()=>{beep("tap");toggleTheme()};
+    g("gotTipBtn").onclick=()=>{les.showIntro=false;beep("tap");renderQuestion()};
+    return;
+  }
+
+  const q=queue[qIdx];
+  const pct=Math.min(100,Math.round((qIdx/Math.max(1,queue.length))*100));
+  const heartCls=justAnswered&&!ans?"heart-hit":justAnswered&&ans?"heart-pulse":"";
+  let showHint=false;
+
+  const draw=()=>{
+    let bodyHtml="";
+    if(q.t==="mc"){
+      bodyHtml=q.o.map((opt,i)=>{
+        let c="ch";
+        if(ans===null && sel===i)c+=" sel";
+        if(ans!==null){
+          if(i===q.a)c+=" good";
+          else if(i===sel && !ans)c+=" bad";
+        }
+        return `<button type="button" class="${c}" data-opt="${i}" ${ans!==null?"disabled":""} style="animation-delay:${i*45}ms">
+          <span class="kn">${i+1}</span>
+          <span>${esc(opt)}</span>
+        </button>`;
+      }).join("");
+    }else{
+      const tinCls=ans===null?"":ans?" ok":" err";
+      bodyHtml=`<div class="sub" style="margin-bottom:8px;font-size:.9rem">${t("type")}</div>
+        <div class="term-box term-in${tinCls}" dir="ltr"><div class="term-head"><div class="term-dots" aria-hidden="true"><i class="term-dot r"></i><i class="term-dot y"></i><i class="term-dot g"></i></div><div class="term-title">user@${esc(S.distro||"linux")}:~</div></div><div class="term-body"><span class="term-ps1">$</span><input class="term-input" id="cmdIn" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="…" aria-label="${esc(t("type"))}" ${ans!==null?"disabled":""}></div></div>`;
+    }
+
+    const canCheck=q.t==="mc"?sel!==null:true;
+    const correctDisplay=q.t==="mc"?q.o[q.a]:q.a[0].split("|")[0];
+
+    $.innerHTML=`${topBar(true,()=>renderPath(),heartCls)}
+    <div class="ltop">
+      <div class="pb"><i style="width:${pct}%"></i></div>
+    </div>
+    <div class="lbody">
+      <div class="qwrap ${qDir}">
+        <h2 class="qt">${esc(q.q)}</h2>
+        ${placeMode?"":`<button type="button" class="hintb" id="conceptBtn">📘 ${esc(ui("reopenConcept"))}</button> `}${q.h?`<button type="button" class="hintb" id="hintBtn">💡 ${t("hint")}</button>`:""}
+        ${showHint&&q.h?`<p class="hint">💡 ${esc(q.h)}</p>`:""}
+        ${bodyHtml}
+      </div>
+    </div>
+    ${ans===null?`<div class="foot"><div>
+      ${qIdx>0?`<button type="button" class="cta sec" id="prevBtn" style="margin:0 0 10px;padding:10px">← ${esc(ui("prevQ"))}</button>`:""}
+      <button class="cta" id="checkBtn" ${canCheck?"":"disabled"}>${t("check")}</button>
+    </div></div>`:`<div class="foot ${ans?"ok":"no"}"><div>
+      <div class="m">${ans?`✓ ${t("ok")}`:`✕ ${t("no")} <span class="mono">${esc(correctDisplay)}</span>`}</div>
+      ${explainHTML(q,ans)}
+      <button class="cta" id="nextBtn">${t("next")}</button>
+    </div></div>`}`;
+
+    g("backBtn").onclick=()=>{beep("tap");renderPath()};
+    g("muteBtn").onclick=()=>{S.mute=!S.mute;save();if(!S.mute)beep("tap");draw()};
+    g("themeBtn").onclick=()=>{beep("tap");toggleTheme()};
+    if(g("hintBtn"))g("hintBtn").onclick=()=>{showHint=!showHint;beep("tap");draw()};
+    if(g("conceptBtn"))g("conceptBtn").onclick=()=>{beep("tap");sheet(`<div class="sheet-top"><b>📘 ${esc(ui("reopenConcept"))}</b><button class="cb" data-close aria-label="${esc(ui("closeBtn"))}">✕</button></div>${conceptHTML(les.idx)}`)};
+
+    if(q.t==="mc" && ans===null){
+      $.querySelectorAll("[data-opt]").forEach(btn=>{
+        btn.onclick=()=>{
+          sel=Number(btn.dataset.opt);
+          beep("tap");
+          draw();
+        };
+      });
+    }
+    if(q.t==="ty" && ans===null && g("cmdIn")){
+      const inp=g("cmdIn");
+      if(typeof draw._savedVal==="string")inp.value=draw._savedVal;
+      inp.focus();
+      inp.oninput=()=>{draw._savedVal=inp.value};
+      inp.onkeydown=(e)=>{if(e.key==="Enter"){e.preventDefault();checkAnswer()}};
+    }
+    if(g("checkBtn"))g("checkBtn").onclick=()=>{draw._savedVal="";checkAnswer()};
+    if(g("nextBtn"))g("nextBtn").onclick=nextQuestion;
+    if(g("prevBtn"))g("prevBtn").onclick=prevQuestion;
+  };
+
+  draw._savedVal="";
+  draw();
+
+  if(!draw._keyBound){
+    draw._keyBound=true;
+    document.addEventListener("keydown",(e)=>{
+      if(view!=="lesson" || les.showIntro || document.getElementById("sheetHost"))return;
+      const curQ=queue[qIdx];
+      if(!curQ)return;
+      if(ans===null && curQ.t==="mc" && ["1","2","3","4"].includes(e.key)){
+        const idx=Number(e.key)-1;
+        if(idx<curQ.o.length){sel=idx;beep("tap");draw()}
+      }else if(e.key==="Enter" && document.activeElement?.tagName!=="INPUT"){
+        if(ans===null)checkAnswer();
+        else nextQuestion();
+      }
+    });
+  }
+}
+
+function renderOutOfHearts(){
+  view="out";
+  dir();
+  $.innerHTML=`<div class="wl">
+    <div class="mascot" aria-hidden="true">💔</div>
+    <h1>${t("out")}</h1>
+    <p class="sub">${t("retry")}</p>
+    <div style="margin-top:24px">
+      <button class="cta" id="retryBtn">${t("retry")}</button>
+      <button class="cta sec" id="backOutBtn">${t("back")}</button>
+    </div>
+  </div>`;
+  g("retryBtn").onclick=()=>startLesson(les.idx);
+  g("backOutBtn").onclick=()=>{beep("tap");renderPath()};
+}
+
+function renderComplete(){
+  view="complete";
+  dir();
+  const earned=15+hearts*2;
+  const totalAns=Math.max(1,right+wrong);
+  const acc=Math.round((right/totalAns)*100);
+  if(les.idx<3){
+    S.core=Math.max(S.core,les.idx+1);
+  }else if(S.distro){
+    const dDone=S.done[S.distro]||0;
+    S.done[S.distro]=Math.max(dDone,les.idx-2);
+  }
+  save();
+  awardXP(earned);
+  beep("win");
+  confetti();
+
+  $.innerHTML=`<div class="wl">
+    <div class="mascot" aria-hidden="true">🎉</div>
+    <h1>${t("done")}</h1>
+    <div class="stats">
+      <div class="stat"><small>${t("xp")}</small><span>+${earned}</span></div>
+      <div class="stat g"><small>${t("acc")}</small><span>${acc}%</span></div>
+    </div>
+    <button class="cta" id="backDoneBtn">${t("back")}</button>
+  </div>`;
+  g("backDoneBtn").onclick=()=>{beep("tap");renderPath()};
+}
+
+function renderPlaceResult(){
+  view="placeResult";
+  dir();
+  const skipTo=placeAns>=6?6:placeAns>=3?3:1;
+  S.core=Math.max(S.core,Math.min(3,skipTo));
+  if(skipTo>3 && S.distro){
+    S.done[S.distro]=Math.max(S.done[S.distro]||0,skipTo-3);
+  }
+  const earned=20+placeAns*3;
+  save();
+  awardXP(earned);
+  beep("win");
+  confetti();
+
+  $.innerHTML=`<div class="wl">
+    <div class="mascot" aria-hidden="true">🚀</div>
+    <h1>${t("place")}</h1>
+    <p class="sub">${t("youStart")} <b>${skipTo}. ${lName(Math.min(NL-1,skipTo))}</b></p>
+    <div class="stats">
+      <div class="stat"><small>${t("xp")}</small><span>+${earned}</span></div>
+      <div class="stat g"><small>${t("acc")}</small><span>${Math.round((placeAns/8)*100)}%</span></div>
+    </div>
+    <button class="cta" id="backPlaceBtn">${t("back")}</button>
+  </div>`;
+  g("backPlaceBtn").onclick=()=>{beep("tap");renderPath()};
+}
+
+setupAppShell();
+if(S.distro){
+  renderPath();
+}else{
+  renderWelcome();
+}
+</script>
+</body>
+</html>
